@@ -53,3 +53,9 @@ address bar. Opening the page must never consume the token. Submit activation
 only after the teacher confirms a password. After success show normal login.
 Do not send setup links to analytics, logs, shared environments or saved examples.
 Browser UI and cookie-relay acceptance belongs to the separate frontend work.
+
+## Frontend ownership and verification — 2026-12-07
+
+The admin gateway maps GET login-status and POST invitations to the paths above using only the admin session cookie; issuance also forwards the exact admin Origin and its session CSRF proof. Activation is implemented in the separate teacher portal, which must send no role cookies or other credentials and use the configured teacher Origin. Do not forward activation through a privileged admin session request.
+
+Keep setup URLs and tokens only in memory. Handle 204 without JSON parsing and 429 using Retry-After. Test profile-only creation, issuance retry after saved profile creation, replacement, expired/consumed links, configured/inactive teachers and login-email conflicts. Coordinate admin issue → teacher activation/login → arrival → admin approval across both portals before claiming browser acceptance. See [frontend milestones](../PLAN.md#9-admin-frontend-milestones).

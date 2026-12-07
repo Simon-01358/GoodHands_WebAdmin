@@ -1,6 +1,6 @@
 # Admin classroom CRUD implementation plan
 
-Status: implemented, 2026-11-30. Canonical milestones: [PLAN M13](../PLAN.md).
+Status: implemented, 2026-11-30. Backend milestone: M13 in the backend repository. Frontend milestone: [F4](../PLAN.md#f4--classrooms-and-class-recovery).
 This contract extends completed M12; GET-by-ID and guarded DELETE are live.
 
 ## Endpoint contract
@@ -117,3 +117,9 @@ remote CI are not claimed.
   both Postman collections/scripts and check documentation links/diff.
 - Record actual results in PLAN progress/change logs. Main databases and existing
   Docker volumes remain outside verification targets.
+
+## Admin frontend delivery — 2026-12-07
+
+Provide `/admin/classrooms`, `/admin/classrooms/new` and `/admin/classrooms/[id]` with list filters, Previous/Next pagination, create/edit forms and activity controls. Lists have no total count. Preserve omitted PATCH fields and use an empty name string when clearing the name.
+
+Require a confirmation dialog for deletion. On CLASSROOM_IN_USE preserve the row and offer deactivation; on 204 remove/refetch it without parsing JSON. Display duplicate-code and validation errors without discarding input. Use only session authentication through the frontend gateway and refresh authoritative data after mutations or concurrent conflicts. The storage/permission implementation sections above describe completed backend work, not database work for this repository.

@@ -3,13 +3,9 @@
 Teacher onboarding adds three routes documented with DTOs, errors and testing
 steps in [TEACHER_ONBOARDING_API.md](TEACHER_ONBOARDING_API.md).
 
-M14.3 invitation routes are implemented. Detailed route examples and the full DTO/error index will be published in M14.4; use the onboarding contract meanwhile. [Teacher onboarding plan](TEACHER_ONBOARDING_PLAN.md).
+Updated for the admin frontend on **2026-12-07** using the supplied backend contracts through M14/schema **11**. The route index includes **36 method/path combinations**, including three onboarding operations and four legacy kiosk routes disabled by default. Backend M14.4 acceptance is recorded in the onboarding plan; frontend browser/cookie-relay acceptance remains pending. Examples are illustrative; replace IDs, dates and credentials with values from your running backend.
 
-Reviewed against the pre-onboarding HTTP backend through **M13** and schema **11** on
-**2026-11-27**. This guide details those **33 method/path combinations**, including
-four legacy kiosk routes disabled by default. The three M14.3 routes are currently
-specified in the onboarding contract and will be folded into this guide in M14.4. Examples are illustrative; replace
-IDs, dates, credentials and CSRF proofs with values from your running server.
+This repository implements the admin portal. Teacher authentication, activation and owned attendance routes are included for integration context and belong to the separate teacher portal. See [frontend delivery plan](../PLAN.md).
 
 A **DTO** (Data Transfer Object) is the shape of the JSON you send or receive.
 Request DTOs describe inputs; response DTOs describe outputs. Database rows and
@@ -22,6 +18,7 @@ password hashes are not API DTOs.
 - [Response DTOs](#response-dtos)
 - [Health routes](#health-routes)
 - [Admin authentication](#admin-authentication)
+- [Teacher onboarding](#teacher-onboarding)
 - [Teacher authentication](#teacher-authentication)
 - [Teacher registry](#teacher-registry)
 - [Classroom registry](#classroom-registry)
@@ -60,7 +57,7 @@ go run ./cmd/dbtool teacher-account create --employee-code T-001 --email teacher
 ```
 
 These commands use the migration/table-owner connection, not runtime privileges.
-There is no HTTP registration, account-provisioning or admin-list endpoint.
+There is no public signup or admin-list endpoint. Individual admin sessions can issue teacher invitations and teachers can activate them using the onboarding routes below; the operator CLI remains supported.
 Creating a teacher profile or setting its contact email does not create a login.
 See the [teacher contract](TEACHER_ACCESS_PLAN.md) and
 [admin contract](ADMIN_AUTH_PLAN.md) for operator reset/revocation commands.
@@ -173,6 +170,9 @@ Each row links to request, response and behavior details. `{id}` is a path UUID.
 | GET | [`/api/v1/auth/me`](#admin-me) | Admin session only | 200 AdminSessionView |
 | POST | [`/api/v1/auth/logout`](#admin-logout) | Admin session mutation | 204 empty |
 | POST | [`/api/v1/auth/password`](#admin-password) | Admin session mutation | 204 empty |
+| GET | [`/api/v1/admin/teachers/{id}/login-status`](#teacher-onboarding) | Individual admin session | 200 TeacherLoginStatus |
+| POST | [`/api/v1/admin/teachers/{id}/invitations`](#teacher-onboarding) | Individual admin session + Origin + CSRF | 201 TeacherInvitation |
+| POST | [`/api/v1/teacher/auth/activate`](#teacher-onboarding) | Exact teacher Origin, no credentials | 204 empty |
 | POST | [`/api/v1/teacher/auth/login`](#teacher-login) | Public + Origin | 200 TeacherSessionView |
 | GET | [`/api/v1/teacher/auth/me`](#teacher-me) | Teacher read | 200 TeacherSessionView |
 | POST | [`/api/v1/teacher/auth/logout`](#teacher-logout) | Teacher mutation | 204 empty |
@@ -501,7 +501,7 @@ Success: **200**.
 
 ### GET /ready
 
-Access: public. Request: no body. Checks exact schema 9, expected schema objects,
+Access: public. Request: no body. Checks required schema 11, expected schema objects,
 constraints/indexes/trigger, projections and runtime read permissions within two
 seconds. It never runs migrations or provisions permissions.
 
@@ -583,9 +583,37 @@ Both fields are strings; the new password follows the policy above. Success:
 and its cookie is cleared. Log in again with the new password. Wrong current
 password: **401 INVALID_CREDENTIALS**; invalid new password: **400 VALIDATION_ERROR**.
 
+<a id="teacher-onboarding"></a>
+
+## Teacher onboarding
+
+These operations are implemented under M14. Admin operations require an individual admin session; API keys are rejected. Profile contact email and login email are separate. An admin may save a profile without setting up login.
+
+| Method/path | Input | Success |
+|---|---|---|
+| GET `/api/v1/admin/teachers/{id}/login-status` | Admin cookie; teacher UUID | 200 TeacherLoginStatus |
+| POST `/api/v1/admin/teachers/{id}/invitations` | Admin cookie, exact admin Origin, CSRF; `{ "login_email": "teacher@example.com" }` | 201 TeacherInvitation |
+| POST `/api/v1/teacher/auth/activate` | Exact teacher Origin; `{ "token": "…", "password": "…" }`; no cookies, API key or Authorization | 204 empty; no login cookie |
+
+```ts
+interface TeacherLoginStatus {
+  status: "unconfigured" | "pending" | "expired" | "configured";
+}
+interface TeacherInvitation {
+  setup_url: string;
+  expires_at: Timestamp;
+}
+```
+
+Issuance replaces the previous invitation; default lifetime is 24 hours. Show the returned URL once for private sharing, without saving it to logs, analytics or persistent browser storage. The configured teacher portal URL contains `#token=...`. That portal reads the fragment into memory, removes it from the address bar and activates only after explicit password confirmation. Opening the page must never consume an invitation. Successful activation returns to normal teacher login.
+
+Bodies are strict JSON up to 4096 bytes; responses are no-store. Unknown/malformed teacher IDs return 404 TEACHER_NOT_FOUND; inactive teachers return 409 TEACHER_INACTIVE; existing credentials return 409 TEACHER_LOGIN_CONFIGURED; reserved login email returns 409 LOGIN_EMAIL_IN_USE. Unknown, expired, replaced or consumed tokens all return 400 INVITATION_INVALID. Validation, authorization, CSRF, payload and rate-limit errors retain their documented status codes. Respect Retry-After; do not automatically replay mutations.
+
+See [onboarding API and testing](TEACHER_ONBOARDING_API.md) for validation policy, limits and the complete acceptance sequence. Existing credentials use operator recovery rather than issuing another invitation.
+
 ## Teacher authentication
 
-Teacher accounts require an active teacher profile and operator-provisioned login.
+Teacher accounts require an active teacher profile and credentials established through invitation activation or operator provisioning.
 These endpoints reject admin cookies, API keys and any Authorization header.
 
 <a id="teacher-login"></a>
@@ -643,7 +671,7 @@ Wrong current password: **401 INVALID_CREDENTIALS**; invalid new password: **400
 
 These are admin operations, including reads. Teacher login does not authorize
 registry access. The profile's optional `email` is a contact field, not login
-email. No public profile editing, teacher DELETE or account provisioning route exists.
+email. No profile-edit or teacher DELETE route exists; login provisioning uses the separate invitation operations.
 
 <a id="create-teacher"></a>
 
@@ -673,7 +701,7 @@ Access: admin mutation. Request DTO (`CreateTeacherRequest`):
 
 Only employee_code and first_name are needed for a minimal request. Optional
 text blanks become absent. Success: **201 TeacherResponse**, with `active: true`.
-Save its `id` as teacherId. Then provision login through the operator CLI.
+Save its `id` as teacherId. Then offer invitation-based login setup, or use the supported operator CLI.
 Duplicate employee code: **409 DUPLICATE_EMPLOYEE_CODE**; duplicate contact email:
 **409 EMAIL_IN_USE**; invalid fields: **400 VALIDATION_ERROR**.
 
@@ -1075,7 +1103,7 @@ The collections automate many of these variable captures; see
    auth/login; keep its cookie and csrf_token. GET admin auth/me verifies login.
 3. **Create a profile and classroom:** POST `/api/v1/teachers`; save teacher UUID
    and employee_code. POST `/api/v1/admin/classrooms`; save the classroom UUID.
-   Use the CLI to create the teacher-account with personal login email/password.
+   Issue an invitation as the admin, activate it through the separate teacher portal without role cookies, then use the teacher-selected password for login. Operator CLI provisioning remains an alternative.
 4. **Log in the teacher:** POST teacher auth/login. GET teacher auth/me, GET
    teacher/classrooms for the dropdown, and GET teacher attendance/current.
    Initially arrival/open_session should be null for a new teacher with no
@@ -1139,6 +1167,7 @@ hidden behind INTERNAL; the API does not return SQL statements or password hashe
 | HTTP | Code | Meaning/action |
 |---|---|---|
 | 400 | VALIDATION_ERROR | Invalid body/query/page/field or mixed/foreign credentials. Check optional error.field. |
+| 400 | INVITATION_INVALID | Unknown, expired, replaced or consumed invitation; request a replacement from the admin. |
 | 401 | INVALID_CREDENTIALS | Login/current password failed, or account cannot log in. |
 | 401 | UNAUTHORIZED | Missing, expired, revoked, malformed, duplicate or wrong-mode session; invalid/missing admin key on a protected route. |
 | 403 | CSRF_INVALID | Wrong/missing/duplicate Origin or session CSRF proof. Use the configured Origin and this role/session's proof. |
@@ -1150,6 +1179,8 @@ hidden behind INTERNAL; the API does not return SQL statements or password hashe
 | 405 | METHOD_NOT_ALLOWED | Unsupported HTTP method on a registered route. |
 | 409 | DUPLICATE_EMPLOYEE_CODE | Teacher profile employee code already exists. |
 | 409 | EMAIL_IN_USE | Teacher profile contact email already exists. |
+| 409 | TEACHER_LOGIN_CONFIGURED | Credentials already exist; use operator recovery. |
+| 409 | LOGIN_EMAIL_IN_USE | Login email reserved by another credential or invitation. |
 | 409 | DUPLICATE_CLASSROOM_CODE | Classroom create/update reused an existing code. |
 | 409 | CLASSROOM_IN_USE | A class session references the room; deactivate it instead. |
 | 409 | TEACHER_INACTIVE | Kiosk teacher cannot request/start; phone account denial normally uses 401. |
@@ -1192,7 +1223,7 @@ changes to the following sources:
 - [Request DTOs](../internal/delivery/http/request/) and [response DTOs](../internal/delivery/http/response/).
 - [Auth handler](../internal/delivery/http/handler/auth.go), [teacher auth handler](../internal/delivery/http/handler/teacher_auth.go), [owned attendance/recovery handler](../internal/delivery/http/handler/teacher_attendance.go).
 - [Error mapping](../internal/delivery/http/handler/errors.go) and [error DTO](../pkg/response/response.go).
-- [Teacher contract](TEACHER_ACCESS_PLAN.md), [admin contract](ADMIN_AUTH_PLAN.md), [frontend handoff](FRONTEND_PLAN.md).
+- [Teacher contract](TEACHER_ACCESS_PLAN.md), [admin contract](ADMIN_AUTH_PLAN.md), [frontend handoff](../PLAN.md).
 - [Postman instructions and both collections](../postman/README.md), [test-seed usage](TEST_SEED.md), [verification evidence](AUTH_TESTING.md).
 
 There is no admin-list API, public signup/reset-email API, teacher self-history

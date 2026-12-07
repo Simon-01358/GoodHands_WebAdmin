@@ -1,6 +1,6 @@
 # M14 · Teacher onboarding from the admin portal
 
-**Backend routes implemented.** M14.2 provides schema-11 invitation storage and atomic activation; M14.3 exposes the three HTTP operations below with session-only admin authorization and activation abuse controls. M14.4 will publish Postman/API examples and complete final acceptance. The operator CLI remains supported. The employee code remains the school identifier and the profile contact email stays optional.
+**Backend routes implemented.** M14.2 provides schema-11 invitation storage and atomic activation; M14.3 exposes the three HTTP operations below with session-only admin authorization and activation abuse controls. M14.4 backend acceptance passed on 2026-12-07; frontend browser acceptance remains pending. The operator CLI remains supported. The employee code remains the school identifier and the profile contact email stays optional.
 
 ## Admin portal
 
@@ -38,7 +38,7 @@ Open a setup page with the token in the URL fragment. Read it into memory and re
 - Reuse the existing password validation, bounded Argon2id gate and email normalization. Limit activation attempts and request size. Suppress token, password and setup URL in logs, audit payloads and analytics. Use no-store on responses. Record issuance and claim against the teacher without recording secrets.
 - Runtime receives invitation SELECT/limited INSERT/terminal UPDATE and EXECUTE on the guarded activation function. It has no direct credential INSERT, invitation DELETE/TRUNCATE or immutable-field UPDATE. Readiness requires schema 11, invitation constraints/indexes/function/projections and refreshed runtime grants.
 
-The domain/usecase, PostgreSQL and HTTP layers now expose status, issuance and activation. Detailed consumer examples and Postman requests remain M14.4 work.
+The domain/usecase, PostgreSQL and HTTP layers now expose status, issuance and activation. Consumer DTOs and the testing sequence are documented in [TEACHER_ONBOARDING_API.md](TEACHER_ONBOARDING_API.md); the backend acceptance record follows.
 
 ## Acceptance and handoff
 
@@ -53,3 +53,9 @@ browser/cookie-relay execution are not claimed.
 - In the admin Postman collection add status and issue requests. In the teacher collection add activation. Keep token and password in private local variables. Add live API examples to the API guide when the routes ship.
 - On disposable PostgreSQL, verify migration Up/Down/Up, restricted runtime grants, build, vet, race tests and phone/legacy smoke. Across both portals verify admin issue → teacher sets password → teacher login → arrival request → admin approval.
 - Copy this guide into both frontend repositories alongside the existing frontend and role contracts. Implement the admin and teacher screens against the same released backend revision.
+
+## Admin frontend delivery — 2026-12-07
+
+Track implementation in [PLAN.md F2](../PLAN.md#f2--teacher-registry-and-onboarding). This repository owns profile creation, login-status display and issue/replacement. The separate teacher portal owns fragment handling, password confirmation, activation and normal teacher login. Keep the backend-returned setup URL unchanged and do not construct it using the admin portal origin.
+
+Use explicit confirmation before replacing a pending invitation, because replacement invalidates the earlier link. Keep the returned link in transient UI state only and clear it on dismissal, navigation or logout. A profile remains saved after an issuance failure; retry issuance against its existing UUID. Automated email delivery is outside the first release.

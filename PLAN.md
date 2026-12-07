@@ -1,10 +1,10 @@
 # Goodhands frontend guide and implementation plan
 
-For teacher onboarding, copy the M14 guide into both frontend repositories. M14.3 routes are implemented; M14.4 consumer examples/final acceptance remain pending. [Teacher onboarding plan](TEACHER_ONBOARDING_PLAN.md).
+Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. Frontend implementation and browser acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
 Status: **proposed — implementation not started**  
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
-Target: a **separate frontend repository**, with one application containing personal-phone teacher and admin areas; supervised kiosk deployment is optional.
+Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
 This document is a handoff for the frontend repository. Backend M0–M5 are complete; backend M7.2 storage, M7.3 operator CLI and M7.4 session services are implemented; M7.5 auth HTTP endpoints are available; M7.6 enables business-route session authorization; M7.7 regression coverage and M7.8 backend release acceptance are complete. The frontend milestones below are new work; unchecked boxes do not describe missing backend MVP work. Copy this document into the new repository as its initial `PLAN.md`, then maintain it there. Do not copy private backend `.env` files.
 
@@ -12,7 +12,7 @@ This document is a handoff for the frontend repository. Backend M0–M5 are comp
 
 The requested teacher journey is now login with personal email/password → request
 arrival → wait for WebAdmin approval → start/end classes on a personal phone.
-**Backend M10 teacher authentication, owned attendance/current-state recovery and admin recovery closure are implemented and release accepted (M10.6).** Read [TEACHER_ACCESS_PLAN.md](TEACHER_ACCESS_PLAN.md)
+**Backend M10 teacher authentication, owned attendance/current-state recovery and admin recovery closure are implemented and release accepted (M10.6).** Read [TEACHER_ACCESS_PLAN.md](docs/TEACHER_ACCESS_PLAN.md)
 for the implemented API/DTOs, ownership, cookies, recovery, account provisioning and
 legacy-route gating. The existing API reference in §6 describes the current
 backend and must not be used as an unauthenticated phone gateway.
@@ -53,7 +53,7 @@ Existing acceptance evidence: isolated PostgreSQL 16 tests and user-run Docker/P
 
 ## 2. Scope and user journeys
 
-Use one frontend repository and one Next.js deployment with two areas:
+The current delivery scope is the admin portal. The original shared architecture below describes both roles; implement the teacher journey in the separate teacher frontend:
 
 - **Teacher on personal phone (requires M10):** log in with personal email/password, see their own current state, request arrival, wait for approval, start/end classes and recover after reload. Identity is derived from the session; attendance forms do not accept another employee code. Optional supervised kiosk behavior uses a separate restricted deployment.
 - **Admin:** sign in, view arrival queue, confirm/reject, register teachers,
@@ -94,7 +94,7 @@ Official references supporting these choices:
 
 ## 4. Selected architecture: Go admin accounts and sessions
 
-**Auth HTTP and business-route session authorization implemented (M7.5–M7.6).** The selected first-release login uses admin email/password accounts owned by Go. Backend M7.1 finalized the planned protocol; M7.2 adds storage only; M7.5 auth endpoints are implemented; M7.6 implements business-route authorization. The earlier proposed OIDC-provider model is superseded. See [the detailed admin authentication plan](ADMIN_AUTH_PLAN.md) for implemented auth storage/API/cookies/CSRF/provisioning and release evidence. Copy that companion document to the frontend repository alongside this guide.
+**Auth HTTP and business-route session authorization implemented (M7.5–M7.6).** The selected first-release login uses admin email/password accounts owned by Go. Backend M7.1 finalized the planned protocol; M7.2 adds storage only; M7.5 auth endpoints are implemented; M7.6 implements business-route authorization. The earlier proposed OIDC-provider model is superseded. See [the detailed admin authentication plan](docs/ADMIN_AUTH_PLAN.md) for implemented auth storage/API/cookies/CSRF/provisioning and release evidence. Copy that companion document to the frontend repository alongside this guide.
 
 ```text
 Teacher phone + teacher cookie ─────┐
@@ -116,7 +116,7 @@ Do not build a second frontend password database or rely on a separate Next.js-o
 
 ### Existing API key during transition
 
-Go protected routes now accept validated admin sessions or controlled X-Admin-Key access. Session-authenticated decisions have server-derived individual actors. Keep API-key compatibility for controlled internal scripts; do not add it to frontend user requests or use it as a fallback after session failure. Frontend admin integration can use completed M7 now; teacher integration waits for M10. UI mocks must not become a publicly accessible privileged proxy.
+Go protected routes now accept validated admin sessions or controlled X-Admin-Key access. Session-authenticated decisions have server-derived individual actors. Keep API-key compatibility for controlled internal scripts; do not add it to frontend user requests or use it as a fallback after session failure. Frontend admin integration can use completed M7 now; teacher APIs through M10 are also implemented. UI mocks must not become a publicly accessible privileged proxy.
 
 ### Next.js endpoint policy
 
@@ -130,6 +130,8 @@ Proposed frontend paths use `/api/backend/v1/...`. Auth login/me/logout/password
 - Use no-store for protected/attendance data and auth responses. Refetch authorized state after mutations; never share personal data through shared caches.
 
 ## 5. Frontend routes and repository layout
+
+Teacher routes and directories below are reference context for the separate teacher portal, not this admin build. Add `/admin/classrooms`, `/admin/classrooms/new`, `/admin/classrooms/[id]` and `/admin/password` to the admin routes. Teacher detail includes login status and invitation issuance; no separate teacher activation page is hosted here.
 
 | Browser route (proposed) | Screen |
 |---|---|
@@ -396,79 +398,64 @@ Local sequence after frontend scaffolding: start the already-prepared Go service
 
 Use disposable databases for browser acceptance. Existing backend integration tests truncate tables and require their scratch-database guards. Frontend tests should not call those suites or target valuable data. The existing `scripts/smoke.py` and Postman collection belong to the backend repository and are reference/acceptance aids; they are not a browser login implementation.
 
-## 9. Frontend milestones
+## 9. Admin frontend milestones
 
-All milestones below are **not started**. In the frontend repository, tick only completed work, date the result and maintain a progress/change log. Backend `PLAN.md` tracks the completed original MVP and backend authentication M7; frontend implementation remains tracked here/in the separate repository.
+The Vite/React starter exists. Admin features and browser acceptance are not implemented. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
-### F0 — Scope, identity and foundation decisions
+### F0 — Scope and foundation
 
-- [ ] Confirm one app with authenticated personal-phone teacher + admin areas and mobile/tablet/desktop targets; decide whether a separate restricted kiosk deployment is needed.
-- [ ] Select the hosting environment, supported Node version, compatible stable package versions and lockfile.
-- [ ] Adopt the finalized backend M7.1 contract in the frontend repository: relay only `__Host-goodhands_admin` in production or `goodhands_admin_dev` on localhost, request CSRF through login/me, require the configured exact browser Origin, and handle 8h absolute/30m idle expiry. Backend implementation is available; frontend relay/browser verification remains pending.
-- [ ] Adopt M10 owned current-state recovery and admin closure for inactive teachers; record the selected operator CLI provisioning and any-network attendance with admin physical verification. No fallback to public kiosk APIs.
-- [ ] Confirm school timezone, UI language(s), branding and privacy/retention expectations for browser state.
+- [ ] Record admin-only delivery with a separate teacher portal for activation and attendance.
+- [ ] Migrate the Vite starter to the documented Next.js App Router architecture with a server gateway; pin compatible supported dependencies and Node runtime during implementation.
+- [ ] Confirm UI language, branding, school timezone, hosting and exact admin/teacher origins.
+- [ ] Record the backend revision and schema-11 readiness requirement; use disposable data for acceptance.
 
-Exit: written decisions, no unresolved assumption that the API key is a browser login or employee code is teacher authentication.
+### F1 — Authentication, gateway and application shell
 
-### F1 — Repository, shell and secure server integration
+- [ ] Implement login, me/session restoration, logout and password change; forgotten passwords direct staff to operator recovery.
+- [ ] Relay only the admin role cookie, preserve secure attributes/deletion, hold CSRF in memory and validate exact Origin on mutations. Never attach an API key.
+- [ ] Protect pages and data operations; clear private state on session expiry. Handle invalid credentials, CSRF failure, rate limits and timeouts explicitly.
+- [ ] Add an explicit method/path/query allowlist, typed DTO validation, request limits, no-store responses and sanitized errors/logging.
+- [ ] Build responsive navigation, accessible controls, forms, dialogs and loading/empty/error/not-found states.
+- [ ] Update frontend AGENTS.md, README, environment examples and deployment instructions.
 
-- [ ] Scaffold Next.js App Router, TypeScript strict, Tailwind, UI primitives, lint/format scripts and lockfile.
-- [ ] Add frontend `AGENTS.md`, `README.md`, `PLAN.md`, `.env.example`, environment validation and server-only modules.
-- [ ] After M7 acceptance, implement email/password login, authenticated me/logout, change-password form, session-cookie relay, expiry feedback and CSRF/Origin handling. No public signup; forgotten password directs to the operator reset process.
-- [ ] Implement allowlisted Go API client/handlers, DTO schemas, error mapping, timeout/cancellation and no-store behavior.
-- [ ] Create responsive layouts, navigation, loading/empty/error/not-found states and keyboard-accessible feedback.
+### F2 — Teacher registry and onboarding
 
-- [ ] Integrate implemented M10.4 teacher email/password login/me/logout/password with role-specific cookie/CSRF relay; integrate the implemented M10.5 dashboard current-state restoration. Test admin/teacher cookies coexisting without role confusion. Staff provision/reset teacher accounts through the confirmed provisioning workflow.
+- [ ] Build paginated all/active registry, registration and detail pages; preserve form inputs on conflicts.
+- [ ] Add activate/deactivate confirmation, explaining revoked sessions and preserved open classes/history.
+- [ ] Show unconfigured/pending/expired/configured login status for each selected teacher.
+- [ ] Issue/replace invitations after explicit login-email confirmation. Allow profile-only creation and retry issuance from the saved profile.
+- [ ] Show setup URL once for private sharing with expiry and replacement feedback; keep links/tokens out of persistence, logs and analytics.
+- [ ] Handle inactive teachers, existing credentials and login-email conflicts. Existing credentials use operator recovery.
 
-Exit: a provisioned admin and (after M10) teacher each log in using their own role cookie; expiry/logout/revocation deny access and cross-role credentials fail. No API key is attached to browser calls or exposed in assets.
+### F3 — Dashboard and arrival decisions
 
-### F2 — Teacher registry
+- [ ] Derive dashboard summaries from the selected school-date report; label their current-active-roster scope.
+- [ ] Build date/status queue with reliable bounded teacher-name enrichment and manual refresh/polling paused when hidden/offline.
+- [ ] Confirm only after physical verification; reject with required reason. Refetch after competing decisions or ambiguous failures.
+- [ ] Refresh affected dashboard/report views after successful decisions.
 
-- [ ] Paginated list, all/active filter and profile display.
-- [ ] Registration form with optional surname/contact/DOB and server field errors.
-- [ ] Activate/deactivate confirmation with mutation feedback and cache refresh.
-- [ ] Explicitly omit unsupported edit/delete/search features or label filtering as current-page only.
+### F4 — Classrooms and class recovery
 
-Exit: create/detail/deactivate/reactivate works, conflicts preserve form entries, no false pagination totals.
-
-### F3 — Teacher phone arrival and admin queue (backend M10.5 APIs available)
-
-- [ ] Teacher session-based arrival request/result; show server-derived identity/time and never submit a client-selected teacher code.
-- [ ] GET status polling, pending/confirmed/rejected feedback and explicit rejected re-request action.
-- [ ] Admin date/status queue, reliable teacher-name enrichment, confirm/reject with required reason.
-- [ ] Handle competing decisions, auth expiry, day changes, offline failures and stale state.
-
-Exit: initial/repeated/rejected arrival paths work and unconfirmed arrivals cannot start teaching.
-
-### F4 — Teaching sessions and recovery
-
-- [ ] Admin classroom create/list/read/edit/activate/deactivate UI using stable UUIDs; offer delete for unused rooms and deactivation on CLASSROOM_IN_USE. Never delete class history or treat subject as a classroom.
-- [ ] Teacher active-classroom dropdown plus optional subject and session-owned start/end calls; submit classroom_id, handle inactive/stale selections by refetching, and restore the open class through current-state GET after refresh or device change.
-- [ ] End-session feedback, repeat-end conflict and successful new class after closure.
-- [ ] Previous-day open class recovery and admin closure with reason for inactive teachers; no auto-close or reactivation workaround.
-- [ ] Block offline submissions, duplicate starts and unsupported auto-close behavior.
-
-Exit: multiple classes per day, one-open-session conflict and agreed refresh/lost-state recovery are demonstrated.
+- [ ] Build paginated classroom list/detail/create/edit and active/inactive/all filters.
+- [ ] Add activation/deactivation and confirmed deletion of unused rooms; offer deactivation on CLASSROOM_IN_USE.
+- [ ] Preserve historical classroom code snapshots in attendance displays.
+- [ ] Close open classes from report/history IDs with a required reason, including inactive teachers and prior-day classes. Refetch after conflicts; never backdate or auto-close.
 
 ### F5 — Reports
 
-- [ ] Daily date selector/table with absent/null states, backend totals, open/stale indicators.
-- [ ] Teacher history with required bounded dates, pagination and inactive-teacher support.
-- [ ] School timezone formatting and clear distinction between absent daily roster and missing history rows.
-- [ ] Optional CSV export of displayed authorized data only; document page/date coverage if added.
+- [ ] Build daily date selector and attendance table using backend totals, null/absent states and open/stale indicators.
+- [ ] Build paginated teacher history with required date bounds of at most 366 inclusive days and inactive-teacher support.
+- [ ] Display timestamps in the configured school timezone and keep date-only strings unchanged.
+- [ ] Explain current-active daily roster versus recorded-only history. Avoid invented totals, departure controls or unsupported global search.
 
-Exit: no-arrival, confirmed/completed, open/stale, rejected and deactivated examples render correctly without invented totals.
+### F6 — Verification and delivery
 
-### F6 — Acceptance and delivery
-
-- [ ] Meaningful unit/component tests for form/error/date/null handling; server tests for authorization and upstream credential boundaries.
-- [ ] Playwright against isolated M10 stack: two teacher contexts plus admin, full approval/class flow, cross-teacher and cross-role denials, reset/revocation, both role cookies, disabled legacy routes, refresh/device change, midnight/admin closure, pagination and reports.
-- [ ] Accessibility checks: labels, keyboard/dialog focus, status announcements, contrast and touch targets; loading/offline/timeout states verified.
-- [ ] CI runs install from lockfile, lint, typecheck, meaningful tests and production build. Record actual runs rather than claiming checks from configuration alone.
-- [ ] Deploy Node runtime + HTTPS + private Go connectivity, login restrictions, rate/body limits, sanitized logs and readiness monitoring.
-- [ ] Document setup, key rotation, rollback, session revocation and contract version; complete release acceptance with the school admin.
-
-Exit: authenticated teacher-phone and admin workflows pass on the final deployed configuration; no browser-visible shared secret; recovery/access policy accepted.
+- [ ] Test gateway credential boundaries, Origin/CSRF, cookies, expiry/logout/password revocation, error mapping and date/null handling.
+- [ ] Run browser workflows against an isolated backend: teacher creation/invitation, replacement and activation through the teacher portal, teacher arrival, admin approval, classroom CRUD, reports and admin recovery.
+- [ ] Verify role separation, competing decisions, pagination, duplicate/conflict handling and inaccessible protected pages after logout.
+- [ ] Check keyboard/dialog focus, labels, announcements, contrast, responsive layouts and offline/timeout feedback.
+- [ ] Run lint, type checking, meaningful tests and production build in CI; record actual execution evidence.
+- [ ] Document Node hosting, HTTPS, private Go connectivity, origins, rate/body limits, rollback and session revocation; complete deployed browser acceptance.
 
 ## 10. Review findings and release risks
 
@@ -483,14 +470,9 @@ Exit: authenticated teacher-phone and admin workflows pass on the final deployed
 
 ## 11. Next action and handoff checklist
 
-Create the separate frontend repository and start **F0**, then **F1**. Backend M7 acceptance is complete; real F1 auth integration can now use the published contract. Teacher integration additionally waits for M10; adopt its proposed cookie/ownership/recovery contract and confirm F0 decisions before implementing that journey.
+Start F0 and F1 in this repository. The current starter is React/Vite; adopting the documented server gateway requires the planned Next.js migration. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
-Copy this guide as frontend root `PLAN.md`. Copy `ADMIN_AUTH_PLAN.md` and
-`TEACHER_ACCESS_PLAN.md` into frontend `docs/` with their names unchanged. Fix root
-plan links to `docs/...` and companion links to `../PLAN.md`; link backend-only
-sources/evidence to the recorded backend repository/commit. Create frontend-specific
-`AGENTS.md`, README and `.env.example`. Do not copy backend secrets. Backend M7 is
-implemented; teacher APIs through M10.5 are implemented, with final M10.6 release acceptance pending. Keep F0–F6 unchecked until actually delivered.
+Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
 ### Progress log
 
@@ -529,3 +511,5 @@ implemented; teacher APIs through M10.5 are implemented, with final M10.6 releas
 | 2026-11-24 | M10.6 backend release acceptance passed on disposable native PG17.6. Published the implemented teacher contract and corrected obsolete current-state/recovery/audit limitations. Teacher/admin integration may proceed; every frontend F0–F6 checkbox remains open and production phone release requires browser/relay F6. |
 
 | 2026-11-27 | M12.1 adds schema-10 physical classrooms, admin management APIs, teacher active-room dropdown and classroom-linked starts with historical code snapshots. Frontend F4 now uses classroom_id; legacy free-text room remains kiosk compatibility only. |
+
+| 2026-12-07 | Reconciled admin-only scope, Vite starter versus Next.js target, implemented onboarding and F0–F6 delivery tasks. No frontend implementation or browser acceptance claimed. |
