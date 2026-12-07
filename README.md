@@ -1,6 +1,6 @@
 # GoodHands Web Admin
 
-Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0 foundation, F1 authentication, F2 teacher registry/onboarding and F3 dashboard/arrival approvals are implemented. Classroom management and full reporting remain planned for F4–F5.
+Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0–F4 are implemented: foundation, authentication, teacher onboarding, dashboard/arrival approvals, classroom management and class recovery. Full reporting remains F5.
 
 ## Local setup
 
@@ -50,7 +50,9 @@ The cookie mode is derived from the configured admin origin: HTTPS uses `__Host-
 - `/admin/teachers/[id]`: profile display, confirmed activation/deactivation, login status and issue/replace invitation. Existing credentials use operator recovery.
 - `/admin`: date-filtered live summary of the currently active roster, pending/confirmed arrivals, open/stale classes and backend teaching-minute totals.
 - `/admin/arrivals`: school-date/status queue, teacher identification, physical-verification confirmation and rejection with a required reason.
-- Classroom and full reporting routes currently display planned features after login.
+- `/admin/classrooms`, `/admin/classrooms/new`, `/admin/classrooms/[id]`: all/active/inactive filters, bounded pagination, create/edit, activity confirmation and guarded deletion.
+- `/admin/teachers/[id]/recovery`: bounded recorded-history lookup for active/inactive teachers, including prior-day open classes; also linked from teacher profiles.
+- Open classes on the dashboard offer explicit admin closure. Full daily/history reporting remains F5.
 
 Browser calls use only `/api/backend/v1/auth/{login,me,logout,password}`. The gateway enforces exact methods, no query parameters, a streaming 4 KiB body limit, JSON field allowlists, Origin, mutation CSRF and session validation. Shared API keys and Authorization headers are rejected. Only the dedicated admin cookie is relayed; unrelated/teacher cookies are excluded, duplicate or wrong-mode admin cookies fail closed. Cookie relay validates names, host-only scope, Path, HttpOnly, Secure, SameSite, expiry and Max-Age. Protected responses use no-store, upstream redirects are rejected, and errors never log credential material.
 
@@ -62,7 +64,11 @@ Invitations use a separate confirmed login email and the setup URL returned by G
 
 The attendance gateway allows GET `/api/backend/v1/attendance/daily`, GET `/api/backend/v1/admin/arrivals` and POST `/api/backend/v1/admin/arrivals/{id}/{confirm,reject}`. Queue filters are only `date` and `status=pending|confirmed|rejected`; daily reports accept only `date`. Confirmation is bodyless; rejection accepts only `{reason}`. Client actors, timestamps and teacher identity overrides are not forwarded.
 
-Dashboard and queue refresh every 15 seconds while visible and online, plus manual/focus/reconnect refresh. Teacher names resolve by UUID with at most four parallel profile requests and a private page-scoped cache; missing names are explicit and confirmation is disabled until identity can be loaded. Physical verification requires a checkbox; rejection requires 1–1000 trimmed Unicode characters. Conflicts and uncertain results trigger safe reads, with no automatic mutation replay. Offline/read-error states pause decisions. Today-following views update at the school-day boundary; an explicit selected date stays fixed. Successful decisions invalidate page data and notify other open attendance views through a generic refresh notification containing no personal data. Full report UI/history and admin class closure remain F4/F5 work.
+Dashboard and queue refresh every 15 seconds while visible and online, plus manual/focus/reconnect refresh. Teacher names resolve by UUID with at most four parallel profile requests and a private page-scoped cache; missing names are explicit and confirmation is disabled until identity can be loaded. Physical verification requires a checkbox; rejection requires 1–1000 trimmed Unicode characters. Conflicts and uncertain results trigger safe reads, with no automatic mutation replay. Offline/read-error states pause decisions. Today-following views update at the school-day boundary; an explicit selected date stays fixed. Successful decisions invalidate page data and notify other open attendance views through a generic refresh notification containing no personal data. Full report UI and general teacher history remain F5 work.
+
+Classroom CRUD uses `/api/backend/v1/admin/classrooms` and `/{id}`: GET/POST collection, GET/PATCH/DELETE item. Names can be cleared with a blank string; omitted PATCH fields are preserved. Deletion requires confirmation and handles 204 without JSON parsing. `CLASSROOM_IN_USE` offers deactivation and never deletes historical classes.
+
+Recovery uses GET `/api/backend/v1/attendance/teachers/{id}?from=...&to=...&limit=...&offset=...` and POST `/api/backend/v1/admin/sessions/{id}/end` with only `{reason}`. Date ranges are required and limited to 366 inclusive days. The UI obtains class IDs from report/history rows and requires a closure reason. Go chooses the current end time and audited admin actor; no reactivation, backdating, departure or automatic closure is exposed. Recovery results display the class's historical `room` snapshot, not the current classroom code. Conflicts/uncertain results refetch records without replaying a write. Offline actions are paused.
 
 Additional business endpoints must be explicitly added with their DTO/query validation and independent Go authorization. There is no generic upstream proxy or teacher activation endpoint in this repository.
 

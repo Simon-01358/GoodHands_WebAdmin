@@ -76,3 +76,11 @@ export function useLiveAttendance<T>(
   }, [refresh]);
   return { data, error, refreshing, refresh, online };
 }
+
+export function useOnline() {
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+}

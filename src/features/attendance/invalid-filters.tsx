@@ -14,9 +14,9 @@ export function InvalidFilters({
   return (
     <>
       <PageHeading
-        eyebrow="School attendance"
+        eyebrow="School administration"
         title={title}
-        description="Review attendance using a school date and supported filters."
+        description="Review your filters and try again."
       />
       <Card>
         <p role="alert">{message}</p>

@@ -2,7 +2,7 @@
 
 Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0/F1 local implementation and browser checks are complete; business features and deployed release acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **F0–F3 complete for local development; F4–F6 pending**
+Status: **F0–F4 complete for local development; F5–F6 pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -400,7 +400,7 @@ Use disposable databases for browser acceptance. Existing backend integration te
 
 ## 9. Admin frontend milestones
 
-The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell, authentication, teacher registry/onboarding and live dashboard/arrival approvals are implemented and locally checked. Classroom management, full reports and deployed release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
+The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell, authentication, teacher registry/onboarding, live dashboard/arrival approvals, classroom management and admin class recovery are implemented and locally checked. Full reports and deployed release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
 ### F0 — Scope and foundation
 
@@ -438,10 +438,10 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ### F4 — Classrooms and class recovery
 
-- [ ] Build paginated classroom list/detail/create/edit and active/inactive/all filters.
-- [ ] Add activation/deactivation and confirmed deletion of unused rooms; offer deactivation on CLASSROOM_IN_USE.
-- [ ] Preserve historical classroom code snapshots in attendance displays.
-- [ ] Close open classes from report/history IDs with a required reason, including inactive teachers and prior-day classes. Refetch after conflicts; never backdate or auto-close.
+- [x] Build paginated classroom list/detail/create/edit and active/inactive/all filters.
+- [x] Add activation/deactivation and confirmed deletion of unused rooms; offer deactivation on CLASSROOM_IN_USE.
+- [x] Preserve historical classroom code snapshots in attendance displays.
+- [x] Close open classes from report/history IDs with a required reason, including inactive teachers and prior-day classes. Refetch after conflicts; never backdate or auto-close.
 
 ### F5 — Reports
 
@@ -472,7 +472,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Start F4 classroom management and class recovery. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Start F5 daily reports and teacher history. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -578,3 +578,15 @@ Tab icon verification: lint and route/type checking passed; the SVG was rendered
 - Tests used the isolated synthetic service and did not change the user's backend/database. Live school approval workflows and deployed cross-portal acceptance remain F6.
 
 Final F3 checks: lint, route/type checking, formatting, diff checks and the configured production build passed after the rejection-label correction. The mobile arrival queue screenshot was visually reviewed. Frontend/test ports 3000/3100/3101 were confirmed closed; backend/database processes were not stopped.
+
+## F4 completion — 2026-12-07
+
+- Added protected classroom list/new/detail pages with all/active/inactive filters, bounded pagination, duplicate-code feedback, code/name editing and activity confirmation. PATCH sends only changed fields, blank names clear the optional value, and unrelated fields are preserved.
+- Deletion requires explicit confirmation and handles empty 204 responses. CLASSROOM_IN_USE preserves the room and offers deactivation; no historical class rows or room snapshots are removed.
+- Added reason-based class closure from dashboard report IDs and `/admin/teachers/[id]/recovery`, linked from every teacher profile. Recovery history is date-bounded (maximum 366 inclusive days), paginated and available for inactive teachers and prior-day classes. It describes recorded days rather than inventing absent rows. Full report/history display remains F5.
+- Closure sends only `{reason}` to the session endpoint. Go chooses server current time and audited identity; no teacher reactivation, backdating or auto-close is implemented. Successful closure feedback preserves the original class start and historical room code, even after classroom renaming. Competing/missing/uncertain results refetch records without automatically replaying closure. Offline actions are paused.
+- Added allowlisted classroom CRUD, teacher-history and admin session-end gateway routes with independent session forwarding, exact Origin/CSRF, UUID/query/body/DTO validation, strict 4 KiB bodies, sanitized errors and no-store responses.
+- Verification: 24 unit/config tests and the full 24-case browser suite passed. F4 coverage includes filters/pagination, create conflict input preservation, selective PATCH/name clearing, activity, unused-room 204 deletion, in-use deactivation, historical snapshots, required closure reason, inactive prior-day recovery, competing/ambiguous closure without replay, and invalid gateway requests. The browser service uses synthetic data and does not mutate the user's database.
+- Production/deployed acceptance and real-backend cross-portal recovery remain F6.
+
+Final F4 checks: lint, route/type checking, formatting, diff checks and the configured production build passed. After preserving concurrent classroom edits during activity changes, the focused browser check passed with an explicit remote-name-change assertion. Local checks ran on Node 26.13.1; Node 24 LTS remains the project target. Frontend/test ports 3000/3100/3101 were confirmed closed; backend/database processes were not stopped.

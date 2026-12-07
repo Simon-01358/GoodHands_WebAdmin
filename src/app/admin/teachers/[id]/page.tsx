@@ -51,6 +51,11 @@ export default async function TeacherDetail({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <h2 className="text-lg font-semibold">Profile details</h2>
+          <Button asChild variant="outline" className="mt-5">
+            <Link href={`/admin/teachers/${teacher.id}/recovery`}>
+              Recover open class
+            </Link>
+          </Button>
           <dl className="mt-4 divide-y divide-border">
             {[
               { label: "Employee code", value: teacher.employee_code },

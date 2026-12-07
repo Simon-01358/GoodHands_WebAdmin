@@ -1,5 +1,5 @@
 "use client";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Users, Clock3, CheckCheck, BookOpen, ArrowRight } from "lucide-react";
@@ -12,6 +12,7 @@ import { schoolToday, schoolTimestamp } from "@/lib/dates";
 import { attendanceRequest } from "./browser-api";
 import { useLiveAttendance } from "./use-live-attendance";
 import { attendanceSummary, type DailyAttendance } from "./contract";
+import { CloseClass } from "@/features/recovery/close-class";
 import { DateControls } from "./date-controls";
 export function Dashboard({
   initial,
@@ -23,6 +24,7 @@ export function Dashboard({
   followToday: boolean;
 }) {
   const router = useRouter();
+  const [recoveryNotice, setRecoveryNotice] = useState("");
   const load = useCallback(
     async (signal: AbortSignal) => {
       if (followToday && schoolToday() !== date) {
@@ -137,6 +139,46 @@ export function Dashboard({
             These classes have been open for more than eight hours. They stay
             open until explicitly closed; review the teacher’s records for
             recovery.
+          </p>
+        </Card>
+      )}
+      {recoveryNotice && (
+        <p
+          role="status"
+          className="mb-5 rounded-lg border border-border bg-accent-soft p-4 text-sm"
+        >
+          {recoveryNotice}
+        </p>
+      )}
+      {data.some((row) => row.open_session_id) && (
+        <Card className="mb-6">
+          <h2 className="text-lg font-semibold">Open classes on this report</h2>
+          <ul className="mt-4 divide-y divide-border">
+            {data
+              .filter((row) => row.open_session_id)
+              .map((row) => (
+                <li
+                  key={row.open_session_id}
+                  className="flex flex-wrap items-center justify-between gap-4 py-4"
+                >
+                  <div>
+                    <p className="font-semibold">{row.full_name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Recorded date {row.attendance_date} ·{" "}
+                      {row.stale_open ? "Stale" : "Open"}
+                    </p>
+                  </div>
+                  <CloseClass
+                    row={row}
+                    onRefresh={refresh}
+                    onResult={setRecoveryNotice}
+                  />
+                </li>
+              ))}
+          </ul>
+          <p className="mt-4 text-xs text-muted-foreground">
+            For inactive teachers or older classes, open the teacher profile and
+            choose Recover open class.
           </p>
         </Card>
       )}

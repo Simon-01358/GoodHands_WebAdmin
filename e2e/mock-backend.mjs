@@ -2,6 +2,29 @@
 import { createServer } from "node:http";
 import { randomBytes, createHmac, randomUUID } from "node:crypto";
 const sessions = new Map();
+let classrooms = [];
+const classSessions = new Map();
+let closureAttempts = 0,
+  conflictClosure = false,
+  ambiguousClosure = false;
+const usedRooms = new Set();
+function resetClassrooms() {
+  classrooms = Array.from({ length: 12 }, (_, i) => ({
+    id: `55555555-5555-4555-8555-${String(i + 1).padStart(12, "0")}`,
+    code: `A-${String(i + 1).padStart(3, "0")}`,
+    name: i === 0 ? "Main room" : null,
+    active: i !== 11,
+    created_at: "2026-12-01T01:00:00Z",
+    updated_at: "2026-12-01T01:00:00Z",
+  }));
+  usedRooms.clear();
+  usedRooms.add(classrooms[0].id);
+  classSessions.clear();
+  closureAttempts = 0;
+  conflictClosure = false;
+  ambiguousClosure = false;
+}
+
 let teachers = [];
 const loginStates = new Map();
 const links = new Map();
@@ -63,43 +86,94 @@ function seedAttendance() {
         }
       : {}),
   }));
+
+  const room = classrooms[0].id;
+  const yesterday = new Date(localDate() + "T00:00:00Z");
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const priorDate = yesterday.toISOString().slice(0, 10);
+  for (const [number, date, age, id] of [
+    [6, localDate(), 9, 1],
+    [12, priorDate, 26, 2],
+  ]) {
+    const teacher = teachers.find(
+      (t) => t.employee_code === `T-${String(number).padStart(3, "0")}`,
+    );
+    const session = {
+      id: `44444444-4444-4444-8444-${String(id).padStart(12, "0")}`,
+      teacher_id: teacher.id,
+      classroom_id: room,
+      attendance_date: date,
+      room: "A-OLD",
+      subject: "Mathematics",
+      started_at: new Date(Date.now() - age * 3600000).toISOString(),
+      ended_at: null,
+    };
+    classSessions.set(session.id, session);
+    if (
+      !arrivals.some(
+        (a) => a.teacher_id === teacher.id && a.attendance_date === date,
+      )
+    )
+      arrivals.push({
+        id: "33333333-3333-4333-8333-000000000007",
+        teacher_id: teacher.id,
+        attendance_date: date,
+        arrived_at: session.started_at,
+        status: "confirmed",
+        confirmed_by: "admin:fixture",
+        confirmed_at: session.started_at,
+      });
+  }
+}
+
+function teacherReport(t, date) {
+  const a = arrivals.find(
+    (a) => a.teacher_id === t.id && a.attendance_date === date,
+  );
+  const all = [...classSessions.values()].filter(
+    (s) => s.teacher_id === t.id && s.attendance_date === date,
+  );
+  const current = all.find((s) => !s.ended_at);
+  const completed = a?.status === "confirmed" && t.employee_code === "T-002";
+  const ended = all.filter((s) => s.ended_at);
+  const minutes = ended.reduce(
+    (sum, s) =>
+      sum +
+      Math.floor((Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000),
+    0,
+  );
+  return {
+    attendance_date: date,
+    teacher_id: t.id,
+    employee_code: t.employee_code,
+    full_name: t.full_name,
+    arrival_status: a?.status ?? null,
+    arrived_at: a?.arrived_at ?? null,
+    confirmed_by: a?.confirmed_by ?? null,
+    confirmed_at: a?.confirmed_at ?? null,
+    left_school_at: null,
+    first_session_started_at: completed
+      ? `${date}T02:00:00Z`
+      : (all[0]?.started_at ?? null),
+    last_session_ended_at: completed
+      ? `${date}T03:30:00Z`
+      : (ended.at(-1)?.ended_at ?? null),
+    sessions_count: completed ? 2 : all.length,
+    total_room_minutes: completed ? 90 : minutes,
+    open_session_id: current?.id ?? null,
+    stale_open:
+      !!current && Date.now() - Date.parse(current.started_at) > 8 * 3600000,
+  };
 }
 function dailyRows(date) {
   return teachers
     .filter((t) => t.active)
     .sort((a, b) => a.employee_code.localeCompare(b.employee_code))
-    .map((t) => {
-      const a = arrivals.find(
-        (a) => a.teacher_id === t.id && a.attendance_date === date,
-      );
-      const completed =
-        a?.status === "confirmed" && t.employee_code === "T-002";
-      const open = a?.status === "confirmed" && t.employee_code === "T-006";
-      return {
-        attendance_date: date,
-        teacher_id: t.id,
-        employee_code: t.employee_code,
-        full_name: t.full_name,
-        arrival_status: a?.status ?? null,
-        arrived_at: a?.arrived_at ?? null,
-        confirmed_by: a?.confirmed_by ?? null,
-        confirmed_at: a?.confirmed_at ?? null,
-        left_school_at: null,
-        first_session_started_at: completed
-          ? `${date}T02:00:00Z`
-          : open
-            ? new Date(Date.now() - 9 * 3600000).toISOString()
-            : null,
-        last_session_ended_at: completed ? `${date}T03:30:00Z` : null,
-        sessions_count: completed ? 2 : open ? 1 : 0,
-        total_room_minutes: completed ? 90 : 0,
-        open_session_id: open ? "44444444-4444-4444-8444-000000000001" : null,
-        stale_open: !!open,
-      };
-    });
+    .map((t) => teacherReport(t, date));
 }
 
 function resetTeachers() {
+  resetClassrooms();
   teachers = Array.from({ length: 12 }, (_, i) => ({
     id: `22222222-2222-4222-8222-${String(i + 1).padStart(12, "0")}`,
     employee_code: `T-${String(i + 1).padStart(3, "0")}`,
@@ -171,7 +245,16 @@ createServer(async (req, res) => {
     failQueueRead = true;
     return send(204);
   }
-  if (req.url === "/fixture/stats") return send(200, { decisionAttempts });
+  if (req.url === "/fixture/closure-conflict" && req.method === "POST") {
+    conflictClosure = true;
+    return send(204);
+  }
+  if (req.url === "/fixture/closure-ambiguous" && req.method === "POST") {
+    ambiguousClosure = true;
+    return send(204);
+  }
+  if (req.url === "/fixture/stats")
+    return send(200, { decisionAttempts, closureAttempts });
   if (req.url === "/fixture/fail-invitation" && req.method === "POST") {
     failInvitation = true;
     return send(204);
@@ -287,6 +370,117 @@ createServer(async (req, res) => {
       return error(504, "REQUEST_TIMEOUT");
     }
     return send(200, row);
+  }
+
+  const roomPath = parsedUrl.pathname.match(
+    /^\/api\/v1\/admin\/classrooms(?:\/([^/]+))?$/,
+  );
+  if (roomPath) {
+    if (
+      req.method !== "GET" &&
+      req.headers["x-csrf-token"] !== view(token).csrf_token
+    )
+      return error(403, "CSRF_INVALID");
+    const id = roomPath[1];
+    if (!id && req.method === "GET") {
+      const active = parsedUrl.searchParams.get("active") ?? "all";
+      const list = classrooms
+        .filter((c) => active === "all" || String(c.active) === active)
+        .sort((a, b) => a.code.localeCompare(b.code));
+      const offset = Number(parsedUrl.searchParams.get("offset") || 0),
+        limit = Number(parsedUrl.searchParams.get("limit") || 50);
+      return send(200, list.slice(offset, offset + limit));
+    }
+    if (!id && req.method === "POST") {
+      if (classrooms.some((c) => c.code === body.code))
+        return error(409, "DUPLICATE_CLASSROOM_CODE");
+      const room = {
+        id: randomUUID(),
+        code: body.code,
+        name: body.name || null,
+        active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      classrooms.push(room);
+      return send(201, room);
+    }
+    const room = classrooms.find((c) => c.id === id);
+    if (!room) return error(404, "CLASSROOM_NOT_FOUND");
+    if (req.method === "GET") return send(200, room);
+    if (req.method === "PATCH") {
+      if (
+        body.code &&
+        classrooms.some((c) => c.id !== id && c.code === body.code)
+      )
+        return error(409, "DUPLICATE_CLASSROOM_CODE");
+      if (body.code !== undefined) room.code = body.code;
+      if (body.name !== undefined) room.name = body.name || null;
+      if (body.active !== undefined) room.active = body.active;
+      room.updated_at = new Date().toISOString();
+      return send(200, room);
+    }
+    if (req.method === "DELETE") {
+      if (
+        usedRooms.has(id) ||
+        [...classSessions.values()].some((s) => s.classroom_id === id)
+      )
+        return error(409, "CLASSROOM_IN_USE");
+      classrooms = classrooms.filter((c) => c.id !== id);
+      return send(204);
+    }
+    return error(405, "METHOD_NOT_ALLOWED");
+  }
+  const historyPath = parsedUrl.pathname.match(
+    /^\/api\/v1\/attendance\/teachers\/([^/]+)$/,
+  );
+  if (historyPath && req.method === "GET") {
+    const teacher = teachers.find((t) => t.id === historyPath[1]);
+    if (!teacher) return error(404, "TEACHER_NOT_FOUND");
+    const from = parsedUrl.searchParams.get("from"),
+      to = parsedUrl.searchParams.get("to");
+    const dates = [
+      ...new Set([
+        ...arrivals
+          .filter((a) => a.teacher_id === teacher.id)
+          .map((a) => a.attendance_date),
+        ...[...classSessions.values()]
+          .filter((s) => s.teacher_id === teacher.id)
+          .map((s) => s.attendance_date),
+      ]),
+    ]
+      .filter((d) => d >= from && d <= to)
+      .sort();
+    const offset = Number(parsedUrl.searchParams.get("offset") || 0),
+      limit = Number(parsedUrl.searchParams.get("limit") || 50);
+    return send(
+      200,
+      dates
+        .slice(offset, offset + limit)
+        .map((date) => teacherReport(teacher, date)),
+    );
+  }
+  const closePath = parsedUrl.pathname.match(
+    /^\/api\/v1\/admin\/sessions\/([^/]+)\/end$/,
+  );
+  if (closePath && req.method === "POST") {
+    if (req.headers["x-csrf-token"] !== view(token).csrf_token)
+      return error(403, "CSRF_INVALID");
+    closureAttempts++;
+    const session = classSessions.get(closePath[1]);
+    if (!session) return error(404, "SESSION_NOT_FOUND");
+    if (session.ended_at) return error(409, "SESSION_ALREADY_ENDED");
+    if (!body.reason?.trim()) return error(400, "VALIDATION_ERROR");
+    session.ended_at = new Date().toISOString();
+    if (conflictClosure) {
+      conflictClosure = false;
+      return error(409, "SESSION_ALREADY_ENDED");
+    }
+    if (ambiguousClosure) {
+      ambiguousClosure = false;
+      return error(504, "REQUEST_TIMEOUT");
+    }
+    return send(200, session);
   }
   const teacherPath = parsedUrl.pathname.match(
     /^\/api\/v1\/teachers(?:\/([^/]+))?$/,

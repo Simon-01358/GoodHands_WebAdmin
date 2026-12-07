@@ -123,3 +123,7 @@ remote CI are not claimed.
 Provide `/admin/classrooms`, `/admin/classrooms/new` and `/admin/classrooms/[id]` with list filters, Previous/Next pagination, create/edit forms and activity controls. Lists have no total count. Preserve omitted PATCH fields and use an empty name string when clearing the name.
 
 Require a confirmation dialog for deletion. On CLASSROOM_IN_USE preserve the row and offer deactivation; on 204 remove/refetch it without parsing JSON. Display duplicate-code and validation errors without discarding input. Use only session authentication through the frontend gateway and refresh authoritative data after mutations or concurrent conflicts. The storage/permission implementation sections above describe completed backend work, not database work for this repository.
+
+## Frontend F4 implementation
+
+The admin portal implements the classroom list/create/detail/edit/activity/delete flows described above. In-use deletion offers deactivation, and empty successful deletion responses are handled without JSON parsing. The dashboard and teacher recovery pages support audited class closure with a required reason; feedback uses the session's historical room snapshot. See the local verification record in [PLAN.md](../PLAN.md#f4-completion--2026-12-07). Backend database acceptance above is separate from the frontend's isolated browser tests.
