@@ -19,7 +19,7 @@ function failure(error: AuthError, setCookie?: string) {
     { status: error.status, headers },
   );
 }
-async function boundedBody(request: Request) {
+export async function boundedBody(request: Request) {
   const reader = request.body?.getReader();
   if (!reader) return "";
   const chunks: Uint8Array[] = [];

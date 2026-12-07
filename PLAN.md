@@ -2,7 +2,7 @@
 
 Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0/F1 local implementation and browser checks are complete; business features and deployed release acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **F0 and F1 complete for local development; F2–F6 pending**
+Status: **F0–F2 complete for local development; F3–F6 pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -400,7 +400,7 @@ Use disposable databases for browser acceptance. Existing backend integration te
 
 ## 9. Admin frontend milestones
 
-The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell and F1 admin authentication are implemented and locally checked. Business features and deployed authenticated release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
+The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell, F1 admin authentication and F2 teacher registry/onboarding are implemented and locally checked. Arrivals, classrooms, reports and deployed release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
 ### F0 — Scope and foundation
 
@@ -422,12 +422,12 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ### F2 — Teacher registry and onboarding
 
-- [ ] Build paginated all/active registry, registration and detail pages; preserve form inputs on conflicts.
-- [ ] Add activate/deactivate confirmation, explaining revoked sessions and preserved open classes/history.
-- [ ] Show unconfigured/pending/expired/configured login status for each selected teacher.
-- [ ] Issue/replace invitations after explicit login-email confirmation. Allow profile-only creation and retry issuance from the saved profile.
-- [ ] Show setup URL once for private sharing with expiry and replacement feedback; keep links/tokens out of persistence, logs and analytics.
-- [ ] Handle inactive teachers, existing credentials and login-email conflicts. Existing credentials use operator recovery.
+- [x] Build paginated all/active registry, registration and detail pages; preserve form inputs on conflicts.
+- [x] Add activate/deactivate confirmation, explaining revoked sessions and preserved open classes/history.
+- [x] Show unconfigured/pending/expired/configured login status for each selected teacher.
+- [x] Issue/replace invitations after explicit login-email confirmation. Allow profile-only creation and retry issuance from the saved profile.
+- [x] Show setup URL once for private sharing with expiry and replacement feedback; keep links/tokens out of persistence, logs and analytics.
+- [x] Handle inactive teachers, existing credentials and login-email conflicts. Existing credentials use operator recovery.
 
 ### F3 — Dashboard and arrival decisions
 
@@ -472,7 +472,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Start F2 teacher registry and onboarding. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Start F3 dashboard and arrival decisions. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -549,3 +549,14 @@ Logo/theme verification: lint and configured production build passed; three exis
 - Production hosting and teacher portal release coordination stay in F6. F2–F5 business screens remain placeholders.
 
 Final F1 verification: eight unit/config tests and eight Playwright browser tests passed; lint, route/type checking, formatting, diff checks and the configured Webpack production build passed. Local checks ran on Node 26.13.1; Node 24 LTS remains the pinned project/CI target. Remote CI and deployed production acceptance have not run.
+
+## F2 completion — 2026-12-07
+
+- Added protected `/admin/teachers`, `/admin/teachers/new` and `/admin/teachers/[id]`: all/active filters, bounded limit/offset pagination without totals, registration with optional surname/contact/DOB, detail display and confirmation for activity changes. Conflicts preserve form input; profile creation navigates to the saved profile before invitation issuance.
+- Added explicit teacher and onboarding gateway routes with session-only forwarding, exact Origin/CSRF for mutations, UUID/query/field/DTO validation, duplicate JSON rejection, streaming 4 KiB request limits and no-store responses. No teacher deletion, profile editing, global search or inactive-only query is exposed.
+- Login status supports unconfigured/pending/expired/configured states. Admins separately confirm the login email and replacement; configured credentials direct staff to operator recovery. Issuance errors are retryable from the saved profile.
+- Setup links use the backend URL unchanged and appear only in transient dialog state; closing, navigation, page hiding and logout discard them. Late responses after dismissal cannot restore a link. Clipboard sharing is explicit and no automatic email is sent. Teacher activation remains in the separate teacher frontend.
+- Verification: 13 unit/config tests passed; all eight existing auth/navigation browser checks passed, and the final targeted run passed all four F2 browser workflows. Coverage includes registration conflicts, saved-profile invitation failure/retry, replacement confirmation/new link, link clearing, activity controls, status variants, email conflict, pagination, gateway denials and mobile/axe accessibility. Fixed the loading landmark and profile-link accessible names found during verification.
+- Browser verification used the isolated synthetic service; no teacher records or invitations were created in the user's backend/database. Live cross-portal activation and deployed acceptance remain F6.
+
+Final F2 checks: lint, route/type checking, formatting, diff checks and the production build all passed after the final fixes. The temporary frontend/fixture ports 3000/3100/3101 were confirmed closed. No backend/database process was stopped.

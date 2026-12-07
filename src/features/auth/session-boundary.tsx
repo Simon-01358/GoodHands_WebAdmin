@@ -52,8 +52,11 @@ export function SessionBoundary({ children }: { children: React.ReactNode }) {
     );
   if (verified !== pathname)
     return (
-      <main id="main-content" role="status" className="p-8">
-        Checking your session…
+      <main id="main-content" className="p-8">
+        <h1 className="text-xl font-semibold">Checking your session</h1>
+        <p role="status" className="mt-3">
+          Please wait…
+        </p>
       </main>
     );
   return children;

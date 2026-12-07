@@ -59,3 +59,7 @@ browser/cookie-relay execution are not claimed.
 Track implementation in [PLAN.md F2](../PLAN.md#f2--teacher-registry-and-onboarding). This repository owns profile creation, login-status display and issue/replacement. The separate teacher portal owns fragment handling, password confirmation, activation and normal teacher login. Keep the backend-returned setup URL unchanged and do not construct it using the admin portal origin.
 
 Use explicit confirmation before replacing a pending invitation, because replacement invalidates the earlier link. Keep the returned link in transient UI state only and clear it on dismissal, navigation or logout. A profile remains saved after an issuance failure; retry issuance against its existing UUID. Automated email delivery is outside the first release.
+
+## Frontend F2 implementation
+
+The admin profile detail page now implements login-status display, separate login-email confirmation, issue/replacement and one-time private link sharing. Profile-only creation and issuance retry from the saved UUID are supported. Setup links are cleared on dismissal/navigation; no invitation secrets are persisted or logged. F2 local verification and remaining cross-portal acceptance are recorded in [PLAN.md](../PLAN.md#f2-completion--2026-12-07).

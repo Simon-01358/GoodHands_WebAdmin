@@ -1,6 +1,6 @@
 # GoodHands Web Admin
 
-Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0 foundation and F1 authentication are implemented. Business screens remain placeholders for F2–F5.
+Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0 foundation, F1 authentication and F2 teacher registry/onboarding are implemented. Arrivals, classrooms and reports remain planned for F3–F5.
 
 ## Local setup
 
@@ -45,13 +45,20 @@ The cookie mode is derived from the configured admin origin: HTTPS uses `__Host-
 - `/admin` and every child: Go session validation before rendering; a browser boundary rechecks on navigation/focus and clears private UI on expiry.
 - `/admin/settings`: identity, password change with confirmation; global Sign out control in the header.
 - `/admin/password`: dedicated password change page.
-- Teacher, arrivals, classroom and reporting routes currently display planned features after login.
+- `/admin/teachers`: paginated registry with all/active filters and Previous/Next navigation.
+- `/admin/teachers/new`: registration with optional surname, DOB, contact email and phone. Saving a profile does not issue an invitation.
+- `/admin/teachers/[id]`: profile display, confirmed activation/deactivation, login status and issue/replace invitation. Existing credentials use operator recovery.
+- Arrivals, classroom and reporting routes currently display planned features after login.
 
 Browser calls use only `/api/backend/v1/auth/{login,me,logout,password}`. The gateway enforces exact methods, no query parameters, a streaming 4 KiB body limit, JSON field allowlists, Origin, mutation CSRF and session validation. Shared API keys and Authorization headers are rejected. Only the dedicated admin cookie is relayed; unrelated/teacher cookies are excluded, duplicate or wrong-mode admin cookies fail closed. Cookie relay validates names, host-only scope, Path, HttpOnly, Secure, SameSite, expiry and Max-Age. Protected responses use no-store, upstream redirects are rejected, and errors never log credential material.
 
 Go owns accounts, expiry and revocation. CSRF lives only in transient browser memory, retrieved through `me`. Password changes revoke all account sessions and return to login. Failed password/CSRF/network requests preserve valid cookies. Logout revokes the Go session before clearing the cookie. Browser navigation after logout/password change performs a full reload to clear private client state. The default browser idle guard is 30 minutes; no background heartbeat keeps sessions alive. Go still independently authorizes every request.
 
-Future business endpoints must be explicitly added to the gateway with their DTO/query validation and independent Go authorization. There is no generic upstream proxy or teacher activation endpoint in this repository.
+The teacher gateway additionally allows GET/POST `/api/backend/v1/teachers`, GET/PATCH `/api/backend/v1/teachers/{id}`, GET `/api/backend/v1/admin/teachers/{id}/login-status` and POST `/api/backend/v1/admin/teachers/{id}/invitations`. UUIDs, list queries, request fields and response DTOs are validated. Mutations require exact Origin, an individual admin session and CSRF; Go independently authorizes the operation. Unknown methods, fields, duplicate JSON fields and query parameters are rejected.
+
+Invitations use a separate confirmed login email and the setup URL returned by Go. No automatic email is sent. A link appears once in transient dialog state and is cleared on close, navigation or logout. Replacing a pending invitation requires confirmation and invalidates the previous link. The profile remains saved if invitation issuance fails. Teacher profile edit/delete, global search and inactive-only filtering are unavailable; no totals are invented for pagination.
+
+Additional business endpoints must be explicitly added with their DTO/query validation and independent Go authorization. There is no generic upstream proxy or teacher activation endpoint in this repository.
 
 ## Checks
 
