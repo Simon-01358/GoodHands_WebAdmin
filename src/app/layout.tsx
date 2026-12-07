@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   description:
     "School administration, teacher arrivals and classroom management.",
   robots: { index: false, follow: false },
+  icons: {
+    icon: "/branding/good-hands-laos.jpg",
+    apple: "/branding/good-hands-laos.jpg",
+  },
 };
 
 export default function RootLayout({

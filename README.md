@@ -28,7 +28,7 @@ Open http://localhost:3000. Development requires no backend to preview the shell
 
 Development and production scripts use Next.js’s supported Webpack bundler. Turbopack’s stylesheet worker could not bind its local port in the implementation environment; Webpack completed the production build.
 
-English is the selected interface language. Public values are embedded during build; rebuild after changing them. The timezone and branding are provisional until confirmed with the school. Invalid configuration fails with setting names rather than secret values. Production requires explicit Go and admin origins and an HTTPS admin origin. Trusted private HTTP transport to Go is permitted by the backend contract. No database credentials, passwords or API keys belong in frontend configuration.
+English is the selected interface language. Public values are embedded during build; rebuild after changing them. The school timezone is provisional until confirmed. The supplied Good Hands Laos logo is served unchanged from `public/branding/good-hands-laos.jpg`; theme tokens use its blue/cyan palette with green, yellow and red accents. Invalid configuration fails with setting names rather than secret values. Production requires explicit Go and admin origins and an HTTPS admin origin. Trusted private HTTP transport to Go is permitted by the backend contract. No database credentials, passwords or API keys belong in frontend configuration.
 
 `src/lib/server/env.ts` is the server-only entry point for runtime settings. The pure configuration parser supports validation and tests; it must not be imported by browser components. There is deliberately no generic proxy or upstream rewrite in this foundation.
 

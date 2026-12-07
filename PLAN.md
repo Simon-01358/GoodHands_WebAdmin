@@ -407,7 +407,8 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 - [x] Record admin-only delivery with a separate teacher portal for activation and attendance.
 - [x] Migrate the Vite starter to Next.js App Router and pin dependencies; target Node 24 LTS. Gateway implementation remains in F1.
 - [x] Confirm English UI language.
-- [ ] Confirm final branding, school timezone, hosting and exact admin/teacher origins; provisional display values are GoodHands and Asia/Vientiane.
+- [x] Adopt the supplied Good Hands Laos logo and matching blue/cyan theme.
+- [ ] Confirm school timezone, hosting and exact admin/teacher origins; the provisional timezone is Asia/Vientiane.
 - [x] Record backend reference revision `a7ad5b5` and schema-11 readiness requirement. Live readiness and disposable backend acceptance have not been executed in this foundation step.
 
 ### F1 — Authentication, gateway and application shell
@@ -530,3 +531,9 @@ Keep this file as the canonical frontend plan and the five companion contracts i
 - Three Playwright tests passed against the production build using local Brave/Chromium: desktop navigation/404/no backend calls; mobile keyboard dismissal/focus return/navigation/no horizontal overflow; axe checks on overview and open mobile navigation with zero violations. Fixed the brand link accessible-name mismatch found in the initial run.
 - Browser static assets contain no server environment setting names or configured upstream origin in the inspected build. No live backend or database operations were performed.
 - Local runtime was Node 26.13.1; Node 24 LTS is the configured project/CI target. CI has not been executed remotely. Authentication, business API integration and cross-portal acceptance remain pending.
+
+## Logo and theme update — 2026-12-07
+
+Adopted the user-supplied Good Hands Laos JPG as the sidebar/mobile navigation logo and browser icon. The original image is preserved; a public copy is served from `public/branding/good-hands-laos.jpg`. Updated shared theme tokens, navigation, focus/selection colors, overview banner and secondary cards to match its blue/cyan palette, with small green/yellow/red brand accents. School timezone and hosting decisions remain pending.
+
+Logo/theme verification: lint and configured production build passed; three existing Playwright navigation, mobile-focus and axe accessibility checks passed after the update. Verified the public logo copy matches the original file exactly. The temporary verification server is stopped; the development server remains stopped.

@@ -1,17 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f5;
-  --foreground: #1f302b;
+  --background: #f3f7fc;
+  --foreground: #182c4d;
   --card: #ffffff;
-  --muted: #eef2ef;
-  --muted-foreground: #57685f;
-  --primary: #176c50;
+  --muted: #eaf1fa;
+  --muted-foreground: #52647e;
+  --primary: #244c91;
   --primary-foreground: #ffffff;
-  --border: #dce4de;
-  --ring: #238362;
+  --accent: #0089bc;
+  --accent-soft: #e9f6fb;
+  --brand-green: #008c54;
+  --brand-yellow: #f1df26;
+  --brand-red: #e85b4a;
+  --hero: #193e78;
+  --hero-muted: #dbeeff;
+  --border: #d7e2ef;
+  --ring: #007cae;
 }
 @theme inline {
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-brand-green: var(--brand-green);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-red: var(--brand-red);
+  --color-hero: var(--hero);
+  --color-hero-muted: var(--hero-muted);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -49,8 +63,8 @@ button:disabled {
   outline-offset: 4px;
 }
 ::selection {
-  background: #cae6d6;
-  color: #143b2c;
+  background: #cceafb;
+  color: #193e78;
 }
 .skip-link {
   position: fixed;

@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
-  ArrowUpRight,
   BookOpen,
   Building2,
   CheckCheck,
   ChevronRight,
-  HeartHandshake,
   LayoutDashboard,
   Menu,
   Settings,
@@ -31,17 +30,31 @@ const navigation = [
 
 function Brand() {
   return (
-    <Link href="/admin" className="flex min-h-11 items-center gap-3 rounded-lg">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-        <HeartHandshake size={23} aria-hidden="true" />
+    <Link
+      href="/admin"
+      className="flex shrink-0 flex-col items-center gap-3 rounded-lg px-3 py-1"
+    >
+      <Image
+        src="/branding/good-hands-laos.jpg"
+        alt="Good Hands Laos"
+        width={342}
+        height={331}
+        loading="eager"
+        sizes="(max-width: 639px) 132px, 148px"
+        className="h-auto w-[132px] sm:w-[148px]"
+      />
+      <span className="text-center text-[10px] font-semibold tracking-[0.17em] text-muted-foreground uppercase">
+        School administration
       </span>
-      <span>
-        <span className="block text-lg font-bold tracking-tight">
-          {publicConfig.schoolName}
-        </span>
-        <span className="block text-[11px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
-          School administration
-        </span>
+      <span
+        className="flex h-1 w-20 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
+        <span className="flex-1 bg-primary" />
+        <span className="flex-1 bg-accent" />
+        <span className="flex-1 bg-brand-green" />
+        <span className="flex-1 bg-brand-yellow" />
+        <span className="flex-1 bg-brand-red" />
       </span>
     </Link>
   );
@@ -52,7 +65,7 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
   return (
     <nav
       aria-label={mobile ? "Mobile navigation" : "Main navigation"}
-      className="space-y-1.5"
+      className="shrink-0 space-y-1.5"
     >
       {navigation.map(({ href, label, icon: Icon }) => {
         const active =
@@ -97,26 +110,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card px-5 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-border bg-card px-5 py-7 lg:flex">
         <Brand />
-        <p className="mt-12 mb-3 px-3 text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
+        <p className="mt-8 mb-3 px-3 text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
           Workspace
         </p>
         <Navigation />
-        <div className="mt-auto rounded-xl border border-border bg-background p-4">
-          <p className="text-sm font-semibold">A connected school day</p>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">
-            Teachers, classrooms and attendance, together in one place.
-          </p>
-          <Link
-            href="/admin/settings"
-            className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary"
-          >
-            Portal settings <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-        <p className="mt-5 px-2 text-xs text-muted-foreground">
-          GoodHands · Admin portal
+        <p className="mt-auto shrink-0 px-2 pt-6 text-xs text-muted-foreground">
+          Good Hands Laos · Admin portal
         </p>
       </aside>
       <div className="min-w-0">
@@ -141,7 +142,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <Dialog.Description className="sr-only">
                     Choose a section of the school admin portal.
                   </Dialog.Description>
-                  <div className="mb-10 flex items-center justify-between gap-2">
+                  <div className="mb-7 flex items-start justify-between gap-2">
                     <Brand />
                     <Dialog.Close asChild>
                       <Button

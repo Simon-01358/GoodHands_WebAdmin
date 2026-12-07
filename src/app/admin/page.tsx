@@ -45,28 +45,28 @@ export default function Overview() {
         title="School overview"
         description="A shared workspace for the people and places behind every school day."
       />
-      <section className="relative mb-7 overflow-hidden rounded-2xl bg-[#174b39] px-6 py-8 text-white sm:px-9 sm:py-10">
+      <section className="relative mb-7 overflow-hidden rounded-2xl bg-linear-to-br from-hero via-primary to-[#00769f] px-6 py-8 text-white sm:px-9 sm:py-10">
         <div
           className="pointer-events-none absolute -top-20 -right-16 size-72 rounded-full border-[40px] border-white/5"
           aria-hidden="true"
         />
         <div className="relative max-w-xl">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[#bbdfca] uppercase">
-            Welcome to GoodHands
+          <p className="text-xs font-semibold tracking-[0.16em] text-hero-muted uppercase">
+            Welcome to Good Hands Laos
           </p>
           <h2 className="mt-3 text-2xl leading-tight font-semibold sm:text-3xl">
             More clarity for your team.
             <br />
             More care for your school.
           </h2>
-          <p className="mt-4 max-w-lg text-sm leading-6 text-[#d3e7dc]">
+          <p className="mt-4 max-w-lg text-sm leading-6 text-hero-muted">
             Manage teacher arrivals, classroom records and daily attendance from
             one central workspace.
           </p>
           <Button
             asChild
             variant="outline"
-            className="mt-6 border-transparent text-[#174b39]"
+            className="mt-6 border-transparent text-primary"
           >
             <Link href="/admin/teachers">
               Explore teacher management{" "}
@@ -146,7 +146,7 @@ export default function Overview() {
             ))}
           </div>
         </Card>
-        <Card className="bg-[#eef3ec]">
+        <Card className="bg-accent-soft">
           <span className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-card text-primary">
             <LockKeyhole size={21} aria-hidden="true" />
           </span>
