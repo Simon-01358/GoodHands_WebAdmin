@@ -2,7 +2,7 @@
 
 Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0/F1 local implementation and browser checks are complete; business features and deployed release acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **F0–F2 complete for local development; F3–F6 pending**
+Status: **F0–F3 complete for local development; F4–F6 pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -400,7 +400,7 @@ Use disposable databases for browser acceptance. Existing backend integration te
 
 ## 9. Admin frontend milestones
 
-The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell, F1 admin authentication and F2 teacher registry/onboarding are implemented and locally checked. Arrivals, classrooms, reports and deployed release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
+The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell, authentication, teacher registry/onboarding and live dashboard/arrival approvals are implemented and locally checked. Classroom management, full reports and deployed release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
 ### F0 — Scope and foundation
 
@@ -431,10 +431,10 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ### F3 — Dashboard and arrival decisions
 
-- [ ] Derive dashboard summaries from the selected school-date report; label their current-active-roster scope.
-- [ ] Build date/status queue with reliable bounded teacher-name enrichment and manual refresh/polling paused when hidden/offline.
-- [ ] Confirm only after physical verification; reject with required reason. Refetch after competing decisions or ambiguous failures.
-- [ ] Refresh affected dashboard/report views after successful decisions.
+- [x] Derive dashboard summaries from the selected school-date report; label their current-active-roster scope.
+- [x] Build date/status queue with reliable bounded teacher-name enrichment and manual refresh/polling paused when hidden/offline.
+- [x] Confirm only after physical verification; reject with required reason. Refetch after competing decisions or ambiguous failures.
+- [x] Refresh affected dashboard/report views after successful decisions.
 
 ### F4 — Classrooms and class recovery
 
@@ -472,7 +472,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Start F3 dashboard and arrival decisions. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Start F4 classroom management and class recovery. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -566,3 +566,15 @@ Final F2 checks: lint, route/type checking, formatting, diff checks and the prod
 Added a circular SVG tab icon with transparent corners, using the emblem from the supplied logo inside a white circle with a blue border. Metadata points to the new icon URL; the full portal logo and Apple touch icon remain available separately.
 
 Tab icon verification: lint and route/type checking passed; the SVG was rendered locally and visually inspected.
+
+## F3 completion — 2026-12-07
+
+- Connected `/admin` to the protected daily report: school-date selector, active-roster/pending/confirmed/open counts, backend completed-minute totals, no-arrival/rejected totals, stale-class warning and a six-teacher snapshot. Labels explain the currently active roster even on past dates. Full reports/history remain F5.
+- Connected `/admin/arrivals` with date/status filters, explicit empty/loading/error/offline states and safe manual/15-second refresh while visible and online. Focus, reconnect and generic cross-tab notifications refresh attendance data; Today views recover on school-date changes, while explicit dates stay pinned.
+- Resolved teacher names by unique UUID with at most four parallel profile calls, including inactive teachers and IDs beyond the first registry page. Missing profiles remain explicit and confirmation stays disabled until identity is available.
+- Added physical-verification confirmation and rejection with a required, trimmed 1–1000-character Unicode reason. Only the arrival UUID is submitted; Go chooses the actor and timestamps. Conflicts, missing resources and uncertain network results refetch state, preserve clear feedback and never replay a write automatically. Offline/read failures pause decisions.
+- Added allowlisted daily/queue/confirm/reject gateway routes with role-cookie isolation, exact Origin/CSRF, strict query/body/DTO validation, 4 KiB request limits, timeout handling and no-store responses. Existing report data and dashboard caches are refreshed after decisions; future F5 views reuse that data boundary.
+- Verification: 19 unit/config checks passed. In the full 17-case browser run, all 12 prior auth/registry/navigation checks and four F3 checks passed; the rejection-field label issue was corrected, then all five F3 cases passed in a targeted rerun. Browser coverage includes roster scope/totals, stale/open indicators, teacher lookup beyond page 50, confirmation/rejection, competing/ambiguous decisions without replay, offline/read-failure recovery, invalid filters, gateway denials and mobile/axe accessibility.
+- Tests used the isolated synthetic service and did not change the user's backend/database. Live school approval workflows and deployed cross-portal acceptance remain F6.
+
+Final F3 checks: lint, route/type checking, formatting, diff checks and the configured production build passed after the rejection-label correction. The mobile arrival queue screenshot was visually reviewed. Frontend/test ports 3000/3100/3101 were confirmed closed; backend/database processes were not stopped.

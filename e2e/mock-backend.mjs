@@ -6,6 +6,99 @@ let teachers = [];
 const loginStates = new Map();
 const links = new Map();
 let failInvitation = false;
+let arrivals = [];
+let competeNext = false,
+  failAfterDecision = false,
+  failQueueRead = false;
+let decisionAttempts = 0;
+function localDate() {
+  const p = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Vientiane",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  return ["year", "month", "day"]
+    .map((t) => p.find((v) => v.type === t).value)
+    .join("-");
+}
+function seedAttendance() {
+  for (let i = 13; i <= 70; i++)
+    teachers.push({
+      id: `22222222-2222-4222-8222-${String(i).padStart(12, "0")}`,
+      employee_code: `T-${String(i).padStart(3, "0")}`,
+      first_name: `Teacher ${i}`,
+      last_name: null,
+      full_name: `Teacher ${i}`,
+      active: true,
+      created_at: "2026-12-01T01:00:00Z",
+      updated_at: "2026-12-01T01:00:00Z",
+    });
+  arrivals = [
+    [1, 1, "pending"],
+    [2, 2, "confirmed"],
+    [3, 3, "rejected"],
+    [4, 61, "pending"],
+    [5, 12, "pending"],
+    [6, 6, "confirmed"],
+  ].map(([id, number, status]) => ({
+    id: `33333333-3333-4333-8333-${String(id).padStart(12, "0")}`,
+    teacher_id: teachers.find(
+      (t) => t.employee_code === `T-${String(number).padStart(3, "0")}`,
+    ).id,
+    attendance_date: localDate(),
+    arrived_at: `${localDate()}T01:00:00Z`,
+    status,
+    ...(status === "confirmed"
+      ? {
+          confirmed_by: "admin:fixture",
+          confirmed_at: `${localDate()}T01:01:00Z`,
+        }
+      : {}),
+    ...(status === "rejected"
+      ? {
+          rejected_by: "admin:fixture",
+          rejected_at: `${localDate()}T01:02:00Z`,
+          reject_reason: "Please verify at the office",
+        }
+      : {}),
+  }));
+}
+function dailyRows(date) {
+  return teachers
+    .filter((t) => t.active)
+    .sort((a, b) => a.employee_code.localeCompare(b.employee_code))
+    .map((t) => {
+      const a = arrivals.find(
+        (a) => a.teacher_id === t.id && a.attendance_date === date,
+      );
+      const completed =
+        a?.status === "confirmed" && t.employee_code === "T-002";
+      const open = a?.status === "confirmed" && t.employee_code === "T-006";
+      return {
+        attendance_date: date,
+        teacher_id: t.id,
+        employee_code: t.employee_code,
+        full_name: t.full_name,
+        arrival_status: a?.status ?? null,
+        arrived_at: a?.arrived_at ?? null,
+        confirmed_by: a?.confirmed_by ?? null,
+        confirmed_at: a?.confirmed_at ?? null,
+        left_school_at: null,
+        first_session_started_at: completed
+          ? `${date}T02:00:00Z`
+          : open
+            ? new Date(Date.now() - 9 * 3600000).toISOString()
+            : null,
+        last_session_ended_at: completed ? `${date}T03:30:00Z` : null,
+        sessions_count: completed ? 2 : open ? 1 : 0,
+        total_room_minutes: completed ? 90 : 0,
+        open_session_id: open ? "44444444-4444-4444-8444-000000000001" : null,
+        stale_open: !!open,
+      };
+    });
+}
+
 function resetTeachers() {
   teachers = Array.from({ length: 12 }, (_, i) => ({
     id: `22222222-2222-4222-8222-${String(i + 1).padStart(12, "0")}`,
@@ -21,6 +114,11 @@ function resetTeachers() {
   loginStates.clear();
   links.clear();
   failInvitation = false;
+  arrivals = [];
+  competeNext = false;
+  failAfterDecision = false;
+  failQueueRead = false;
+  decisionAttempts = 0;
   loginStates.set(teachers[1].id, "configured");
   loginStates.set(teachers[2].id, "expired");
   loginStates.set(teachers[3].id, "pending");
@@ -56,6 +154,24 @@ createServer(async (req, res) => {
     resetTeachers();
     return send(204);
   }
+
+  if (req.url === "/fixture/attendance" && req.method === "POST") {
+    seedAttendance();
+    return send(204);
+  }
+  if (req.url === "/fixture/compete" && req.method === "POST") {
+    competeNext = true;
+    return send(204);
+  }
+  if (req.url === "/fixture/ambiguous" && req.method === "POST") {
+    failAfterDecision = true;
+    return send(204);
+  }
+  if (req.url === "/fixture/fail-queue" && req.method === "POST") {
+    failQueueRead = true;
+    return send(204);
+  }
+  if (req.url === "/fixture/stats") return send(200, { decisionAttempts });
   if (req.url === "/fixture/fail-invitation" && req.method === "POST") {
     failInvitation = true;
     return send(204);
@@ -110,6 +226,68 @@ createServer(async (req, res) => {
     return send(200, view(token));
 
   const parsedUrl = new URL(req.url, "http://127.0.0.1:3101");
+
+  if (parsedUrl.pathname === "/api/v1/attendance/daily" && req.method === "GET")
+    return send(
+      200,
+      dailyRows(parsedUrl.searchParams.get("date") ?? localDate()),
+    );
+  if (parsedUrl.pathname === "/api/v1/admin/arrivals" && req.method === "GET") {
+    if (failQueueRead) {
+      failQueueRead = false;
+      return error(503, "INTERNAL");
+    }
+    return send(
+      200,
+      arrivals.filter(
+        (a) =>
+          a.attendance_date ===
+            (parsedUrl.searchParams.get("date") ?? localDate()) &&
+          a.status === (parsedUrl.searchParams.get("status") ?? "pending"),
+      ),
+    );
+  }
+  const decision = parsedUrl.pathname.match(
+    /^\/api\/v1\/admin\/arrivals\/([^/]+)\/(confirm|reject)$/,
+  );
+  if (decision && req.method === "POST") {
+    if (req.headers["x-csrf-token"] !== view(token).csrf_token)
+      return error(403, "CSRF_INVALID");
+    decisionAttempts++;
+    const row = arrivals.find((a) => a.id === decision[1]);
+    if (!row) return error(404, "ARRIVAL_NOT_FOUND");
+    if (competeNext) {
+      competeNext = false;
+      row.status = "confirmed";
+      row.confirmed_by = "admin:other";
+      row.confirmed_at = new Date().toISOString();
+      return error(409, "ARRIVAL_ALREADY_CONFIRMED");
+    }
+    if (row.status !== "pending")
+      return error(
+        409,
+        row.status === "confirmed"
+          ? "ARRIVAL_ALREADY_CONFIRMED"
+          : "ARRIVAL_NOT_PENDING",
+      );
+    if (decision[2] === "confirm") {
+      if (text) return error(400, "VALIDATION_ERROR");
+      row.status = "confirmed";
+      row.confirmed_by = "admin:fixture";
+      row.confirmed_at = new Date().toISOString();
+    } else {
+      if (!body.reason?.trim()) return error(400, "VALIDATION_ERROR");
+      row.status = "rejected";
+      row.reject_reason = body.reason.trim();
+      row.rejected_by = "admin:fixture";
+      row.rejected_at = new Date().toISOString();
+    }
+    if (failAfterDecision) {
+      failAfterDecision = false;
+      return error(504, "REQUEST_TIMEOUT");
+    }
+    return send(200, row);
+  }
   const teacherPath = parsedUrl.pathname.match(
     /^\/api\/v1\/teachers(?:\/([^/]+))?$/,
   );
