@@ -2,7 +2,7 @@
 
 M14.3 implements individual-admin teacher login-status and invitation issuance routes; shared API keys are deliberately rejected for those operations. [Teacher onboarding plan](TEACHER_ONBOARDING_PLAN.md).
 
-Status: **backend M7 complete; frontend integration pending** · Updated for admin frontend: **2026-12-07**
+Status: **backend M7 complete; frontend F1 implemented with local acceptance recorded in ../PLAN.md** · Updated for admin frontend: **2026-12-07**
 Backend milestones refer to the backend repository. Frontend tasks: [PLAN.md F0–F6](../PLAN.md#9-admin-frontend-milestones).
 
 The selected direction is application-managed admin email/password login in Go, with Next.js login screens and a same-origin server gateway. This replaces the earlier proposed OIDC-provider approach for the first release. One admin is sufficient initially; the schema supports several admins with the same admin permissions. No public account registration or teacher accounts are included in the implemented M7 release. Personal-phone teacher accounts are implemented separately in [TEACHER_ACCESS_PLAN.md](TEACHER_ACCESS_PLAN.md) under M10; they must not use admin cookies or grant admin permissions.
@@ -159,6 +159,6 @@ remain available when public kiosk paths are disabled (now the default).
 
 ## Admin repository integration — 2026-12-07
 
-This repository has been migrated to a Next.js foundation with a responsive English shell. Authentication and the same-origin server gateway remain the next F1 work. Implement only admin login/me/logout/password and allowlisted admin business operations here. Teacher activation and role-specific teacher cookies belong to the separate teacher portal. Onboarding reads and issuance require individual admin sessions even though older business routes retain backend key compatibility. The frontend never uses that compatibility key.
+This repository has been migrated to a Next.js foundation with a responsive English shell. F1 implements the same-origin auth gateway, protected page checks, browser session recovery, logout and password change. The browser mapping is `/api/backend/v1/auth/{login,me,logout,password}`. Business endpoints are added explicitly with later feature milestones. Teacher activation and role-specific teacher cookies belong to the separate teacher portal. Onboarding reads and issuance require individual admin sessions even though older business routes retain backend key compatibility. The frontend never uses that compatibility key.
 
 Frontend acceptance must verify production and loopback cookie issuance/deletion, reload restoration, exact Origin, CSRF, expired logout, revocation, and rejection of foreign/mixed credentials at the upstream boundary. Backend acceptance evidence above does not establish frontend browser acceptance.

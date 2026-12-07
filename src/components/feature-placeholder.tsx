@@ -30,7 +30,7 @@ export function FeaturePlaceholder({
         </div>
         <h2 className="mt-6 text-xl font-semibold">Ready for the next step</h2>
         <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-          This section will be connected after admin sign-in is implemented. No
+          This section is planned for the next implementation milestones. No
           school records are being requested or changed.
         </p>
         <ul className="mt-6 grid gap-3 border-t border-border pt-6 text-sm sm:grid-cols-2">

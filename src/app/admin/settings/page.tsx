@@ -2,9 +2,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { publicConfig } from "@/lib/config";
+import { requireAdmin } from "@/lib/server/goodhands-client";
+import { AccountActions } from "@/features/auth/account-actions";
 
 export const metadata = { title: "Settings" };
-export default function Settings() {
+export default async function Settings() {
+  const admin = await requireAdmin();
   return (
     <>
       <PageHeading
@@ -38,13 +41,11 @@ export default function Settings() {
         <Card>
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-lg font-semibold">Admin account</h2>
-            <Badge>Not connected</Badge>
+            <Badge>Active session</Badge>
           </div>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Admin sign-in, session management and password changes are the next
-            implementation step. Account details will appear here after
-            authentication is connected.
-          </p>
+          <div className="mt-5">
+            <AccountActions email={admin.admin.email} />
+          </div>
         </Card>
       </div>
     </>

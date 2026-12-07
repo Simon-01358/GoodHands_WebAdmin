@@ -1,8 +1,8 @@
 # Goodhands frontend guide and implementation plan
 
-Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. Frontend implementation and browser acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
+Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0/F1 local implementation and browser checks are complete; business features and deployed release acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **foundation implemented; authentication and business features pending**
+Status: **F0 and F1 complete for local development; F2–F6 pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -18,7 +18,7 @@ legacy-route gating. The existing API reference in §6 describes the current
 backend and must not be used as an unauthenticated phone gateway.
 
 Admin and teacher integration can proceed against implemented M7/M10. Frontend
-F0/F1 foundation work is underway; deployed phone release requires F6 browser/cookie-relay acceptance. The user selected operator CLI account provisioning and any-network attendance
+F0/F1 local implementation is complete; deployed phone release requires F6 browser/cookie-relay acceptance. The user selected operator CLI account provisioning and any-network attendance
 with admin physical verification; M10.1 finalized the technical contract on 2026-11-24; see teacher contract §9.
 Copy all three handoff documents; see §11 for paths.
 
@@ -400,7 +400,7 @@ Use disposable databases for browser acceptance. Existing backend integration te
 
 ## 9. Admin frontend milestones
 
-The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell is implemented; authentication, business features and authenticated browser acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
+The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell and F1 admin authentication are implemented and locally checked. Business features and deployed authenticated release acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
 ### F0 — Scope and foundation
 
@@ -408,15 +408,15 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 - [x] Migrate the Vite starter to Next.js App Router and pin dependencies; target Node 24 LTS. Gateway implementation remains in F1.
 - [x] Confirm English UI language.
 - [x] Adopt the supplied Good Hands Laos logo and matching blue/cyan theme.
-- [ ] Confirm school timezone, hosting and exact admin/teacher origins; the provisional timezone is Asia/Vientiane.
+- [x] Confirm local scope: English, Good Hands Laos branding, Asia/Vientiane timezone, admin origin http://localhost:3000 and Go origin http://127.0.0.1:8080. The separate teacher portal uses its configured backend origin; production hosting/origins are F6 deployment decisions.
 - [x] Record backend reference revision `a7ad5b5` and schema-11 readiness requirement. Live readiness and disposable backend acceptance have not been executed in this foundation step.
 
 ### F1 — Authentication, gateway and application shell
 
-- [ ] Implement login, me/session restoration, logout and password change; forgotten passwords direct staff to operator recovery.
-- [ ] Relay only the admin role cookie, preserve secure attributes/deletion, hold CSRF in memory and validate exact Origin on mutations. Never attach an API key.
-- [ ] Protect pages and data operations; clear private state on session expiry. Handle invalid credentials, CSRF failure, rate limits and timeouts explicitly.
-- [ ] Add an explicit method/path/query allowlist, typed DTO validation, request limits, no-store responses and sanitized errors/logging.
+- [x] Implement login, me/session restoration, logout and password change; forgotten passwords direct staff to operator recovery.
+- [x] Relay only the admin role cookie, preserve secure attributes/deletion, hold CSRF in memory and validate exact Origin on mutations. Never attach an API key.
+- [x] Protect pages and data operations; clear private state on session expiry. Handle invalid credentials, CSRF failure, rate limits and timeouts explicitly.
+- [x] Add an explicit method/path/query allowlist, typed DTO validation, request limits, no-store responses and sanitized errors/logging.
 - [x] Build responsive navigation, shared button/card/badge/input primitives, mobile navigation dialog and loading/placeholder/error/not-found states. Feature-specific forms/dialogs remain with their milestones.
 - [x] Add frontend AGENTS.md, README, validated environment examples and build/runtime instructions. Final deployment acceptance remains F6.
 
@@ -472,7 +472,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Continue F1 authentication and the allowlisted gateway. The Next.js foundation and responsive English shell are implemented; the current preview requests no protected data and has no sign-in enforcement. Add Go session validation at both page and data boundaries before connecting business APIs. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Start F2 teacher registry and onboarding. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -537,3 +537,15 @@ Keep this file as the canonical frontend plan and the five companion contracts i
 Adopted the user-supplied Good Hands Laos JPG as the sidebar/mobile navigation logo and browser icon. The original image is preserved; a public copy is served from `public/branding/good-hands-laos.jpg`. Updated shared theme tokens, navigation, focus/selection colors, overview banner and secondary cards to match its blue/cyan palette, with small green/yellow/red brand accents. School timezone and hosting decisions remain pending.
 
 Logo/theme verification: lint and configured production build passed; three existing Playwright navigation, mobile-focus and axe accessibility checks passed after the update. Verified the public logo copy matches the original file exactly. The temporary verification server is stopped; the development server remains stopped.
+
+## F0/F1 completion — 2026-12-07
+
+- User confirmed the local display/origin choices and confirmed successful login/dashboard access using their existing real admin account. No password was shared in chat.
+- Implemented login/me/logout/password at `/api/backend/v1/auth/{action}`, with exact method/path/query/body allowlists, streaming 4 KiB limits, strict role-cookie selection, validated cookie relay/deletion, Origin and CSRF checks, no shared-key fallback, no-store responses and timeout/error feedback.
+- Protected layouts and account pages use request-scoped Go `me`; a browser boundary checks navigation/focus, hides private UI on failure, and applies the default 30-minute idle guard without periodic renewal. Logout and password change reload to login to clear client state.
+- Added settings/account controls, dedicated `/admin/password`, password confirmation/policy feedback and operator recovery instructions. Invalid current passwords and CSRF errors preserve a valid session. Auth forms use POST and wait for client handlers before enabling login submission.
+- Actual live backend checks: `/ready` 200, unauthenticated auth/me 401 UNAUTHORIZED, foreign-origin login 403 CSRF_INVALID. Real login/dashboard additionally confirmed by the user.
+- Eight unit/config checks passed. Isolated browser checks cover the auth gateway and responsive/accessibility workflows using synthetic accounts, not the user's database. Real-account password change/logout and deployed HTTPS cookie acceptance are not claimed from these fixtures.
+- Production hosting and teacher portal release coordination stay in F6. F2–F5 business screens remain placeholders.
+
+Final F1 verification: eight unit/config tests and eight Playwright browser tests passed; lint, route/type checking, formatting, diff checks and the configured Webpack production build passed. Local checks ran on Node 26.13.1; Node 24 LTS remains the pinned project/CI target. Remote CI and deployed production acceptance have not run.

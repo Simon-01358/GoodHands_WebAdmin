@@ -3,7 +3,7 @@
 Read `PLAN.md` and the contracts in `docs/` before changing a feature. This repository delivers the admin portal; teacher activation/login/attendance belong to the separate teacher frontend.
 
 - Use Next.js App Router, strict TypeScript and feature modules. Keep backend settings and credential handling in server-only modules.
-- The current shell is a foundation preview, without auth or live data. Before adding protected reads or writes, implement request-scoped Go admin-session checks at page and data boundaries.
+- F1 admin auth is implemented. Use `requireAdmin()` at server page/data boundaries and preserve the browser session boundary. Business APIs must independently validate the Go session; do not rely only on layout checks.
 - Browser calls must use an allowlisted same-origin gateway. Never expose or attach an admin API key, forward arbitrary cookies, or add a key fallback after session failure.
 - Follow exact Origin, CSRF and role-cookie contracts. Do not persist bearer/CSRF tokens or invitation setup URLs in browser storage, logs or analytics.
 - Go remains authoritative for permissions, timestamps and attendance totals. No direct database access or migrations in frontend startup.

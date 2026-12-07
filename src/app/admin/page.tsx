@@ -152,8 +152,8 @@ export default function Overview() {
           </span>
           <h2 className="text-lg font-semibold">A secure starting point</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            The portal foundation is ready to explore. Admin sign-in and live
-            school data will be connected in the next step.
+            Your workspace is ready. Your admin session is active. School
+            management features will be connected in the next phase.
           </p>
           <div className="mt-6 flex items-center gap-2 text-xs font-medium text-primary">
             <CircleCheck size={16} aria-hidden="true" />

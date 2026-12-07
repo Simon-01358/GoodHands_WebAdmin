@@ -7,7 +7,13 @@ import prettier from "eslint-config-prettier/flat";
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "next-env.d.ts", "node_modules/**"]),
+  globalIgnores([
+    ".next/**",
+    ".next-e2e/**",
+    "out/**",
+    "next-env.d.ts",
+    "node_modules/**",
+  ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node, ...globals.browser } } },

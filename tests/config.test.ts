@@ -8,6 +8,8 @@ test("development defaults keep upstream settings out of public display configur
     apiBaseUrl: "http://127.0.0.1:8080",
     adminOrigin: "http://localhost:3000",
     apiTimeoutMs: 7000,
+    adminCookieName: "goodhands_admin_dev",
+    adminCookieSecure: false,
   });
   assert.deepEqual(
     readPublicConfig({

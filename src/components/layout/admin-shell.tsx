@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SignOut } from "@/features/auth/sign-out";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -103,7 +104,13 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  adminEmail,
+}: {
+  children: React.ReactNode;
+  adminEmail: string;
+}) {
   const pathname = usePathname();
   const current = navigation.find(({ href }) =>
     href === "/admin" ? pathname === href : pathname.startsWith(href),
@@ -170,9 +177,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="font-medium">{current?.label ?? "Admin"}</span>
             </div>
           </div>
-          <span className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            Foundation preview
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-48 truncate text-xs text-muted-foreground sm:block">
+              {adminEmail}
+            </span>
+            <SignOut />
+          </div>
         </header>
         <main
           id="main-content"

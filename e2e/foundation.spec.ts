@@ -1,12 +1,25 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test.beforeEach(async ({ page, request }) => {
+  await request.post("http://127.0.0.1:3101/fixture/reset");
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("fixture passphrase for test");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "School overview" }),
+  ).toBeVisible();
+});
+
 test("overview and navigation show setup states without backend requests", async ({
   page,
 }, testInfo) => {
   const backendCalls: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/api/") || request.url().includes(":8080"))
+    if (request.url().includes(":8080") || request.url().includes(":3101"))
       backendCalls.push(request.url());
   });
   await page.goto("/");

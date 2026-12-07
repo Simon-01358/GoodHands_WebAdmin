@@ -65,7 +65,12 @@ export function readServerEnv(source: Environment) {
       "GOODHANDS_API_TIMEOUT_MS must be an integer from 100 to 30000.",
     );
   }
+  const adminCookieSecure = origin.protocol === "https:";
   return {
+    adminCookieName: adminCookieSecure
+      ? "__Host-goodhands_admin"
+      : "goodhands_admin_dev",
+    adminCookieSecure,
     apiBaseUrl: api.origin,
     adminOrigin: origin.origin,
     apiTimeoutMs: Number(timeout),
