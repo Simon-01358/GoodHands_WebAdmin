@@ -1,30 +1,52 @@
 {
   "name": "goodhands-web-admin",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24 <27"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "dev": "next dev --webpack --hostname localhost",
+    "build": "next build --webpack",
+    "start": "next start --hostname 0.0.0.0",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "react": "latest",
-    "react-dom": "latest"
+    "@radix-ui/react-dialog": "1.3.3",
+    "@radix-ui/react-slot": "1.5.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "@eslint/js": "latest",
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "eslint": "latest",
-    "eslint-plugin-react-hooks": "latest",
-    "eslint-plugin-react-refresh": "latest",
-    "globals": "latest",
-    "typescript": "~5.8.3",
-    "typescript-eslint": "latest",
-    "vite": "latest"
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.0",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }

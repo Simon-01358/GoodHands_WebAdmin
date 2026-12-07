@@ -159,6 +159,6 @@ remain available when public kiosk paths are disabled (now the default).
 
 ## Admin repository integration — 2026-12-07
 
-This repository currently has a Vite starter; the target remains Next.js with a same-origin server gateway. Implement only admin login/me/logout/password and allowlisted admin business operations here. Teacher activation and role-specific teacher cookies belong to the separate teacher portal. Onboarding reads and issuance require individual admin sessions even though older business routes retain backend key compatibility. The frontend never uses that compatibility key.
+This repository has been migrated to a Next.js foundation with a responsive English shell. Authentication and the same-origin server gateway remain the next F1 work. Implement only admin login/me/logout/password and allowlisted admin business operations here. Teacher activation and role-specific teacher cookies belong to the separate teacher portal. Onboarding reads and issuance require individual admin sessions even though older business routes retain backend key compatibility. The frontend never uses that compatibility key.
 
 Frontend acceptance must verify production and loopback cookie issuance/deletion, reload restoration, exact Origin, CSRF, expired logout, revocation, and rejection of foreign/mixed credentials at the upstream boundary. Backend acceptance evidence above does not establish frontend browser acceptance.

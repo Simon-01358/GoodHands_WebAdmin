@@ -2,7 +2,7 @@
 
 Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. Frontend implementation and browser acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **proposed — implementation not started**  
+Status: **foundation implemented; authentication and business features pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -18,7 +18,7 @@ legacy-route gating. The existing API reference in §6 describes the current
 backend and must not be used as an unauthenticated phone gateway.
 
 Admin and teacher integration can proceed against implemented M7/M10. Frontend
-F0–F6 is unstarted; deployed phone release requires F6 browser/cookie-relay acceptance. The user selected operator CLI account provisioning and any-network attendance
+F0/F1 foundation work is underway; deployed phone release requires F6 browser/cookie-relay acceptance. The user selected operator CLI account provisioning and any-network attendance
 with admin physical verification; M10.1 finalized the technical contract on 2026-11-24; see teacher contract §9.
 Copy all three handoff documents; see §11 for paths.
 
@@ -400,14 +400,15 @@ Use disposable databases for browser acceptance. Existing backend integration te
 
 ## 9. Admin frontend milestones
 
-The Vite/React starter exists. Admin features and browser acceptance are not implemented. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
+The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeScript, Tailwind 4 and accessible shared primitives. The English shell is implemented; authentication, business features and authenticated browser acceptance remain pending. Keep boxes unchecked until the work and its verification are complete. Backend completion does not complete frontend milestones.
 
 ### F0 — Scope and foundation
 
-- [ ] Record admin-only delivery with a separate teacher portal for activation and attendance.
-- [ ] Migrate the Vite starter to the documented Next.js App Router architecture with a server gateway; pin compatible supported dependencies and Node runtime during implementation.
-- [ ] Confirm UI language, branding, school timezone, hosting and exact admin/teacher origins.
-- [ ] Record the backend revision and schema-11 readiness requirement; use disposable data for acceptance.
+- [x] Record admin-only delivery with a separate teacher portal for activation and attendance.
+- [x] Migrate the Vite starter to Next.js App Router and pin dependencies; target Node 24 LTS. Gateway implementation remains in F1.
+- [x] Confirm English UI language.
+- [ ] Confirm final branding, school timezone, hosting and exact admin/teacher origins; provisional display values are GoodHands and Asia/Vientiane.
+- [x] Record backend reference revision `a7ad5b5` and schema-11 readiness requirement. Live readiness and disposable backend acceptance have not been executed in this foundation step.
 
 ### F1 — Authentication, gateway and application shell
 
@@ -415,8 +416,8 @@ The Vite/React starter exists. Admin features and browser acceptance are not imp
 - [ ] Relay only the admin role cookie, preserve secure attributes/deletion, hold CSRF in memory and validate exact Origin on mutations. Never attach an API key.
 - [ ] Protect pages and data operations; clear private state on session expiry. Handle invalid credentials, CSRF failure, rate limits and timeouts explicitly.
 - [ ] Add an explicit method/path/query allowlist, typed DTO validation, request limits, no-store responses and sanitized errors/logging.
-- [ ] Build responsive navigation, accessible controls, forms, dialogs and loading/empty/error/not-found states.
-- [ ] Update frontend AGENTS.md, README, environment examples and deployment instructions.
+- [x] Build responsive navigation, shared button/card/badge/input primitives, mobile navigation dialog and loading/placeholder/error/not-found states. Feature-specific forms/dialogs remain with their milestones.
+- [x] Add frontend AGENTS.md, README, validated environment examples and build/runtime instructions. Final deployment acceptance remains F6.
 
 ### F2 — Teacher registry and onboarding
 
@@ -470,7 +471,7 @@ The Vite/React starter exists. Admin features and browser acceptance are not imp
 
 ## 11. Next action and handoff checklist
 
-Start F0 and F1 in this repository. The current starter is React/Vite; adopting the documented server gateway requires the planned Next.js migration. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Continue F1 authentication and the allowlisted gateway. The Next.js foundation and responsive English shell are implemented; the current preview requests no protected data and has no sign-in enforcement. Add Go session validation at both page and data boundaries before connecting business APIs. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -513,3 +514,19 @@ Keep this file as the canonical frontend plan and the five companion contracts i
 | 2026-11-27 | M12.1 adds schema-10 physical classrooms, admin management APIs, teacher active-room dropdown and classroom-linked starts with historical code snapshots. Frontend F4 now uses classroom_id; legacy free-text room remains kiosk compatibility only. |
 
 | 2026-12-07 | Reconciled admin-only scope, Vite starter versus Next.js target, implemented onboarding and F0–F6 delivery tasks. No frontend implementation or browser acceptance claimed. |
+
+## Foundation decisions — 2026-12-07
+
+- English selected by the user. GoodHands branding and Asia/Vientiane timezone are provisional and configurable. Final origins/hosting require deployment decisions.
+- Node 24 LTS target (`.nvmrc`); local checks initially ran on installed Node 26.13.1. Next.js 16.5.0, React 19.3.1 and all direct dependencies are pinned with an npm lockfile.
+- Use the supported Webpack bundler for dev/build: Turbopack stylesheet workers failed to bind a local port in this environment; the Webpack production build passed.
+- Pure config validation and server-only environment entry point are separate from explicitly enumerated public display config. No catch-all proxy, shared key or live backend calls are implemented.
+- CI configuration is added; remote CI execution and deployed authenticated acceptance are not claimed.
+
+## Foundation verification — 2026-12-07
+
+- Passed lint with zero warnings, TypeScript route generation/type checking, formatting and configured Webpack production build.
+- Four configuration tests passed: defaults/public boundary, production origins, URL validation with sanitized errors, timeout/timezone validation.
+- Three Playwright tests passed against the production build using local Brave/Chromium: desktop navigation/404/no backend calls; mobile keyboard dismissal/focus return/navigation/no horizontal overflow; axe checks on overview and open mobile navigation with zero violations. Fixed the brand link accessible-name mismatch found in the initial run.
+- Browser static assets contain no server environment setting names or configured upstream origin in the inspected build. No live backend or database operations were performed.
+- Local runtime was Node 26.13.1; Node 24 LTS is the configured project/CI target. CI has not been executed remotely. Authentication, business API integration and cross-portal acceptance remain pending.
