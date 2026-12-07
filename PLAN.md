@@ -560,3 +560,9 @@ Final F1 verification: eight unit/config tests and eight Playwright browser test
 - Browser verification used the isolated synthetic service; no teacher records or invitations were created in the user's backend/database. Live cross-portal activation and deployed acceptance remain F6.
 
 Final F2 checks: lint, route/type checking, formatting, diff checks and the production build all passed after the final fixes. The temporary frontend/fixture ports 3000/3100/3101 were confirmed closed. No backend/database process was stopped.
+
+## Browser tab icon — 2026-12-07
+
+Added a circular SVG tab icon with transparent corners, using the emblem from the supplied logo inside a white circle with a blue border. Metadata points to the new icon URL; the full portal logo and Apple touch icon remain available separately.
+
+Tab icon verification: lint and route/type checking passed; the SVG was rendered locally and visually inspected.
