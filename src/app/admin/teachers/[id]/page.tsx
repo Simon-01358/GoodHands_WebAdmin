@@ -56,6 +56,11 @@ export default async function TeacherDetail({
               Recover open class
             </Link>
           </Button>
+          <Button asChild variant="outline" className="mt-5 ml-2">
+            <Link href={`/admin/teachers/${teacher.id}/history`}>
+              Attendance history
+            </Link>
+          </Button>
           <dl className="mt-4 divide-y divide-border">
             {[
               { label: "Employee code", value: teacher.employee_code },

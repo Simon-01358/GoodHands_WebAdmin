@@ -14,7 +14,7 @@ test.beforeEach(async ({ page, request }) => {
   ).toBeVisible();
 });
 
-test("overview and navigation show setup states without backend requests", async ({
+test("overview and navigation keep backend requests behind the same-origin gateway", async ({
   page,
 }, testInfo) => {
   const backendCalls: string[] = [];
@@ -39,7 +39,7 @@ test("overview and navigation show setup states without backend requests", async
     ["Arrivals", "Arrivals"],
     ["Teachers", "Teachers"],
     ["Classrooms", "Classrooms"],
-    ["Reports", "Attendance reports"],
+    ["Reports", "Daily attendance"],
     ["Settings", "Settings"],
   ]) {
     await nav.getByRole("link", { name: label, exact: true }).click();

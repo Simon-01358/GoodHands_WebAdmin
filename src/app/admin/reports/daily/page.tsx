@@ -1,19 +1,41 @@
-import { BookOpen } from "lucide-react";
-import { FeaturePlaceholder } from "@/components/feature-placeholder";
-
-export const metadata = { title: "Attendance reports" };
-export default function Page() {
+import { requireAdmin } from "@/lib/server/goodhands-client";
+import { readDaily } from "@/lib/server/attendance";
+import { AuthError } from "@/lib/auth-contract";
+import { schoolToday } from "@/lib/dates";
+import { attendanceQuery } from "@/features/attendance/contract";
+import { DailyReport } from "@/features/reports/daily-report";
+import {
+  InvalidFilters,
+  searchParameters,
+} from "@/features/attendance/invalid-filters";
+export const metadata = { title: "Daily attendance" };
+export default async function DailyAttendancePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await requireAdmin();
+  let query: ReturnType<typeof attendanceQuery>;
+  try {
+    query = attendanceQuery(searchParameters(await searchParams));
+  } catch (e) {
+    if (!(e instanceof AuthError)) throw e;
+    return (
+      <InvalidFilters
+        title="Daily attendance"
+        message={e.message}
+        path="/admin/reports/daily"
+      />
+    );
+  }
+  const date = query.date ?? schoolToday();
+  const initial = await readDaily(new URLSearchParams({ date }));
   return (
-    <FeaturePlaceholder
-      title="Attendance reports"
-      description="Review daily attendance and recorded teaching activity."
-      icon={BookOpen}
-      capabilities={[
-        "School-date attendance report",
-        "Teacher history with date ranges",
-        "Backend teaching-time totals",
-        "Open-class recovery with a reason",
-      ]}
+    <DailyReport
+      key={date}
+      initial={initial}
+      date={date}
+      followToday={!query.date}
     />
   );
 }

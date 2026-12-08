@@ -1,8 +1,8 @@
 # Goodhands frontend guide and implementation plan
 
-Updated for this admin repository: **2026-12-07**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0/F1 local implementation and browser checks are complete; business features and deployed release acceptance remain pending. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
+Updated for this admin repository: **2026-12-08**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0–F5 local implementation is complete; final integration and deployed release acceptance remain F6. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **F0–F4 complete for local development; F5–F6 pending**
+Status: **F0–F5 complete for local development; F6 pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -445,10 +445,10 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ### F5 — Reports
 
-- [ ] Build daily date selector and attendance table using backend totals, null/absent states and open/stale indicators.
-- [ ] Build paginated teacher history with required date bounds of at most 366 inclusive days and inactive-teacher support.
-- [ ] Display timestamps in the configured school timezone and keep date-only strings unchanged.
-- [ ] Explain current-active daily roster versus recorded-only history. Avoid invented totals, departure controls or unsupported global search.
+- [x] Build daily date selector and attendance table using backend totals, null/absent states and open/stale indicators.
+- [x] Build paginated teacher history with required date bounds of at most 366 inclusive days and inactive-teacher support.
+- [x] Display timestamps in the configured school timezone and keep date-only strings unchanged.
+- [x] Explain current-active daily roster versus recorded-only history. Avoid invented totals, departure controls or unsupported global search.
 
 ### F6 — Verification and delivery
 
@@ -472,7 +472,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Start F5 daily reports and teacher history. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Start F6 integration verification and delivery. Coordinate the separate teacher portal for invitation activation, teacher arrival/class workflows and deployed cookie acceptance. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -590,3 +590,14 @@ Final F3 checks: lint, route/type checking, formatting, diff checks and the conf
 - Production/deployed acceptance and real-backend cross-portal recovery remain F6.
 
 Final F4 checks: lint, route/type checking, formatting, diff checks and the configured production build passed. After preserving concurrent classroom edits during activity changes, the focused browser check passed with an explicit remote-name-change assertion. Local checks ran on Node 26.13.1; Node 24 LTS remains the project target. Frontend/test ports 3000/3100/3101 were confirmed closed; backend/database processes were not stopped.
+
+## F5 completion — 2026-12-08
+
+- Replaced the reports placeholder with protected `/admin/reports/daily`: date selector, semantic desktop table, mobile cards, backend class/minute totals, null timestamps and open/stale class indicators. It labels the currently active roster even for past dates and links each teacher to that date’s history.
+- Added protected `/admin/teachers/[id]/history`, linked from teacher profiles. With no query it selects the last 31 school-calendar days; supplied filters require both real date bounds with at most 366 inclusive days. Previous/Next preserves date bounds and page size, resets offset when applying filters, and uses returned page length without invented totals. Inactive teachers and empty pages remain supported. Only recorded arrival days appear; missing dates do not prove absence.
+- Reused independently session-authorized, no-store daily/history gateways and existing strict DTO/query validation. Times use the configured school timezone, date-only strings remain unchanged, counts include open classes and completed minutes use Go totals without a running timer. Report/history rows link to reason-based recovery; no departure, corrections or global search controls were added.
+- Both views refresh manually, every 15 seconds while visible/online, and after focus/reconnect or attendance-change notifications. Errors/offline state retain and label the last loaded snapshot; Today follows school-day changes while explicit dates stay pinned. Initial read failures use the existing retry boundary.
+- Verification: 24 unit/config tests passed; lint, route/type checking, formatting, diff checks and the configured production build passed. Three targeted reporting workflows passed after correcting fixture selection and awaiting completed pagination navigation in tests. The final full browser suite passed all 28 cases, including all four F5 workflows: backend totals/nulls and school-zone timestamps in a different browser timezone, responsive/axe checks, inactive recorded-only history and pagination, invalid filters, offline/read-error recovery and independent page/gateway session enforcement.
+- Browser tests use the isolated synthetic service, including a browser timezone different from the school’s timezone; they do not mutate the user’s backend/database. Real cross-portal integration, CI on the Node 24 LTS target and deployed acceptance remain F6. Local checks ran on Node 26.13.1.
+
+Final F5 verification: all 28 browser tests passed in 4.1 minutes, and the mobile report screenshot was visually reviewed. Frontend/test ports 3000/3100/3101 were confirmed closed. No backend/database process was stopped.
