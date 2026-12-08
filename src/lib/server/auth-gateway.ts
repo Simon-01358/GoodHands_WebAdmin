@@ -1,4 +1,5 @@
 import "server-only";
+import { parseTeacherBody } from "@/features/teachers/contract";
 import {
   AuthError,
   authActions,
@@ -108,7 +109,7 @@ export async function authGateway(request: Request, action: string) {
         )
           throw new AuthError(400, "VALIDATION_ERROR", "Send a JSON request.");
         try {
-          body = JSON.parse(text);
+          body = parseTeacherBody(text) as Record<string, unknown>;
         } catch {
           throw new AuthError(400, "VALIDATION_ERROR", "Invalid request body.");
         }

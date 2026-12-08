@@ -168,3 +168,19 @@ test("login rate limit preserves Retry-After and actionable feedback", async ({
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator('p[role="alert"]')).toContainText("60 seconds");
 });
+
+test("auth rejects duplicate and escaped duplicate JSON fields before upstream login", async ({
+  request,
+}) => {
+  for (const data of [
+    '{"email":"wrong@example.test","email":"fixture@example.test","password":"fixture passphrase for test"}',
+    '{"email":"wrong@example.test","em\\u0061il":"fixture@example.test","password":"fixture passphrase for test"}',
+  ]) {
+    const result = await request.post(base + "login", {
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      data,
+    });
+    expect(result.status()).toBe(400);
+    expect(result.headers()["set-cookie"]).toBeUndefined();
+  }
+});

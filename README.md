@@ -1,6 +1,6 @@
 # GoodHands Web Admin
 
-Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0–F5 are implemented: foundation, authentication, teacher onboarding, dashboard/arrival approvals, classroom management, class recovery and attendance reports. Release verification and deployment remain F6.
+Admin portal for teacher registration, invitations, arrival approvals, classrooms and attendance reports. F0–F5 are implemented: foundation, authentication, teacher onboarding, dashboard/arrival approvals, classroom management, class recovery and attendance reports. F6 local release checks and Render deployment preparation are in progress; deployed and cross-portal acceptance remain open.
 
 ## Local setup
 
@@ -41,6 +41,7 @@ The cookie mode is derived from the configured admin origin: HTTPS uses `__Host-
 
 ## Authentication and routes
 
+- `/api/health`: sanitized, no-store Go readiness probe for hosting health checks.
 - `/login`: admin email/password login and operator recovery instructions.
 - `/admin` and every child: Go session validation before rendering; a browser boundary rechecks on navigation/focus and clears private UI on expiry.
 - `/admin/settings`: identity, password change with confirmation; global Sign out control in the header.
@@ -93,8 +94,12 @@ Browser verification:
 ```bash
 npx playwright install chromium
 npm run test:e2e
+# After a configured production build; also requires OpenSSL:
+npm run test:production
+# Credential-free GET probes against the actual local Go service:
+npm run verify:backend
 ```
 
 Or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to a local Chromium-compatible executable. Browser checks use an isolated synthetic auth service on port 3101 and a frontend on port 3100 with output in `.next-e2e`; they do not change your database or interrupt port 3000. Credentials in these test fixtures are synthetic and accepted only by that test service. The fixture is never part of Next.js routes.
 
-Production needs a Node host/container, HTTPS admin origin and trusted private/HTTPS Go transport. Configure the final origins on both services, build and run `npm start`. Production hosting, deployed cookie acceptance and cross-portal release checks remain F6. See [PLAN.md](PLAN.md) and [backend contracts](docs/).
+Production needs a Node host/container, HTTPS admin origin and trusted private/HTTPS Go transport. Configure the final origins on both services, build and run `npm start`. The owner selected Render and `raphael.click`. The prepared [Render Blueprint](render.yaml) needs the deployed Go API URL; the backend/database are currently local only. Follow the [deployment and F6 acceptance runbook](docs/DEPLOYMENT.md) for backend-first deployment, DNS/TLS, shared-origin teacher routing and rollback. No deployment or DNS change has been performed. See [PLAN.md](PLAN.md) for actual verification results.

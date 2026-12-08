@@ -1,0 +1,30 @@
+# Admin-first deployment. Add the verified custom domain in Render after review.
+# The teacher frontend is a separate service and still needs shared-origin routing.
+services:
+  - type: web
+    name: goodhands-admin
+    runtime: node
+    domains:
+      - raphael.click
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: GOODHANDS_API_BASE_URL
+        sync: false
+      - key: GOODHANDS_API_TIMEOUT_MS
+        value: "7000"
+      - key: GOODHANDS_ADMIN_ORIGIN
+        value: https://raphael.click
+      - key: NEXT_PUBLIC_SCHOOL_TZ
+        value: Asia/Vientiane
+      - key: NEXT_PUBLIC_SCHOOL_NAME
+        value: Good Hands Laos

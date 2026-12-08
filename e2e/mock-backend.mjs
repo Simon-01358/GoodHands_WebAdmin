@@ -200,7 +200,12 @@ function resetTeachers() {
 resetTeachers();
 const initial = "fixture passphrase for test";
 let password = initial;
-const origin = "http://localhost:3100";
+const origin = process.env.GOODHANDS_FIXTURE_ORIGIN ?? "http://localhost:3100";
+const cookieSecure = origin.startsWith("https:");
+const cookieName = cookieSecure
+  ? "__Host-goodhands_admin"
+  : "goodhands_admin_dev";
+const fixturePort = Number(process.env.GOODHANDS_FIXTURE_PORT ?? "3101");
 const view = (token) => ({
   admin: {
     id: "11111111-1111-4111-8111-111111111111",
@@ -268,7 +273,7 @@ createServer(async (req, res) => {
   // Verify that the gateway never forwards unrelated browser cookies/headers.
   if (
     req.headers.cookie &&
-    !/^goodhands_admin_dev=[A-Za-z0-9_-]{43}$/.test(req.headers.cookie)
+    !new RegExp(`^${cookieName}=[A-Za-z0-9_-]{43}$`).test(req.headers.cookie)
   )
     return error(400, "VALIDATION_ERROR");
   if (req.method !== "GET" && req.headers.origin !== origin)
@@ -286,7 +291,7 @@ createServer(async (req, res) => {
   const cookie = (token, remove = false) =>
     res.setHeader(
       "Set-Cookie",
-      `goodhands_admin_dev=${remove ? "" : token}; Path=/; Expires=${new Date(remove ? 1000 : Date.now() + 28800000).toUTCString()}; Max-Age=${remove ? 0 : 28800}; HttpOnly; SameSite=Lax`,
+      `${cookieName}=${remove ? "" : token}; Path=/; Expires=${new Date(remove ? 1000 : Date.now() + 28800000).toUTCString()}; Max-Age=${remove ? 0 : 28800}; HttpOnly; SameSite=Lax${cookieSecure ? "; Secure" : ""}`,
     );
   if (req.url === "/api/v1/auth/login" && req.method === "POST") {
     if (body.email === "limited@example.test") {
@@ -583,4 +588,4 @@ createServer(async (req, res) => {
     return send(204);
   }
   return error(404, "NOT_FOUND");
-}).listen(3101, "127.0.0.1");
+}).listen(fixturePort, "127.0.0.1");

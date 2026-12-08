@@ -2,7 +2,7 @@
 
 Updated for this admin repository: **2026-12-08**. Backend M7/M10/M13 and M14 onboarding acceptance are documented as complete. F0–F5 local implementation is complete; final integration and deployed release acceptance remain F6. [Teacher onboarding plan](docs/TEACHER_ONBOARDING_PLAN.md).
 
-Status: **F0–F5 complete for local development; F6 pending**
+Status: **F0–F5 complete; F6 local verification and Render preparation complete, cross-portal/CI/deployed acceptance pending**
 Backend reviewed: **2026-11-24** · Auth contract finalized: **2026-11-14**
 Target: this repository delivers the **admin web portal**. Teacher activation, login and personal-phone attendance belong to the separate teacher portal. The shared API descriptions below retain teacher behavior as integration context.
 
@@ -452,12 +452,14 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ### F6 — Verification and delivery
 
-- [ ] Test gateway credential boundaries, Origin/CSRF, cookies, expiry/logout/password revocation, error mapping and date/null handling.
-- [ ] Run browser workflows against an isolated backend: teacher creation/invitation, replacement and activation through the teacher portal, teacher arrival, admin approval, classroom CRUD, reports and admin recovery.
-- [ ] Verify role separation, competing decisions, pagination, duplicate/conflict handling and inaccessible protected pages after logout.
-- [ ] Check keyboard/dialog focus, labels, announcements, contrast, responsive layouts and offline/timeout feedback.
-- [ ] Run lint, type checking, meaningful tests and production build in CI; record actual execution evidence.
-- [ ] Document Node hosting, HTTPS, private Go connectivity, origins, rate/body limits, rollback and session revocation; complete deployed browser acceptance.
+- [x] Test gateway credential boundaries, Origin/CSRF, cookies, expiry/logout/password revocation, error mapping and date/null handling with isolated frontend fixtures.
+- [x] Verify frontend role-cookie isolation, competing decisions, pagination, duplicate/conflict handling and inaccessible protected pages after logout in fixture browser workflows.
+- [x] Check keyboard/dialog focus, labels, announcements, automated contrast/accessibility, responsive layouts and offline/timeout feedback in browser workflows.
+- [x] Run lint, types, unit tests and configured production build locally on Node 24 LTS; verify production HTTPS cookie relay, protected writes, revocation, readiness and browser bundle boundaries.
+- [x] Prepare Render configuration and document Node hosting, HTTPS, private Go connectivity, origins, rate/body limits, rollback and session revocation in `docs/DEPLOYMENT.md`.
+- [ ] Run full browser workflows against isolated real Go/PostgreSQL and the updated separate teacher portal: invitation replacement/activation, teacher arrival, approval, classroom-based start/end, reports and admin recovery.
+- [ ] Execute the configured Node 24 CI workflow for the release commit and record its remote run URL/result.
+- [ ] Deploy backend/database and frontend, configure DNS/TLS/shared-origin teacher routing and ingress controls, then complete real-device deployed browser acceptance and rollback drill.
 
 ## 10. Review findings and release risks
 
@@ -472,7 +474,7 @@ The starter has been migrated to Next.js 16.5.0 / React 19.3.1 with strict TypeS
 
 ## 11. Next action and handoff checklist
 
-Start F6 integration verification and delivery. Coordinate the separate teacher portal for invitation activation, teacher arrival/class workflows and deployed cookie acceptance. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
+Finish F6 external acceptance: deploy the backend/database first, supply its reachable URL to the prepared Render admin service, run remote CI and coordinate teacher-portal integration. See [deployment runbook](docs/DEPLOYMENT.md). Coordinate the separate teacher portal for invitation activation, teacher arrival/class workflows and deployed cookie acceptance. F1 provides protected admin layouts/pages, a browser session boundary and the explicit auth gateway. Add business endpoints deliberately with their own DTO/query validation and Go session authorization as each feature is implemented. Backend M7/M10/M13/M14 contracts support integration now; verify the running deployment and backend revision rather than treating documentary acceptance as live readiness.
 
 Keep this file as the canonical frontend plan and the five companion contracts in `docs/`. Teacher access documentation is referenced but is not included in this handoff; obtain it from the backend repository when coordinating teacher-portal acceptance. Keep backend source/evidence references distinct from local frontend files. Do not copy backend secrets or run migrations from frontend startup.
 
@@ -601,3 +603,17 @@ Final F4 checks: lint, route/type checking, formatting, diff checks and the conf
 - Browser tests use the isolated synthetic service, including a browser timezone different from the school’s timezone; they do not mutate the user’s backend/database. Real cross-portal integration, CI on the Node 24 LTS target and deployed acceptance remain F6. Local checks ran on Node 26.13.1.
 
 Final F5 verification: all 28 browser tests passed in 4.1 minutes, and the mobile report screenshot was visually reviewed. Frontend/test ports 3000/3100/3101 were confirmed closed. No backend/database process was stopped.
+
+
+## F6 local verification and Render preparation — 2026-12-08
+
+- Owner selected Render and `raphael.click`, and confirmed the backend/database are local only. Added an admin-first `render.yaml` with the canonical HTTPS origin, Node 24, manual deploys, an explicit unresolved backend URL and `/api/health`. No Render resource, DNS record or deployment was created.
+- Added no-store `/api/health`: credential-free Go readiness request, redirect rejection, at most three-second timeout, and sanitized 200 ready / 503 unavailable bodies. Added `npm run verify:backend`, which performs only credential-free GET probes. Live local Go checks passed: readiness 200; auth/me, daily, classrooms and teacher auth/me 401 UNAUTHORIZED. Reviewed backend checkout revision `a7ad5b56ffe11d876b5e3e23a7994e980b03b6f9`; readiness alone does not prove the running binary's exact revision or authenticated workflows.
+- Fixed duplicate/escaped duplicate auth JSON fields being accepted before upstream serialization. Auth now shares the existing strict top-level JSON reader; the new browser regression passed without issuing a login cookie. Existing body, Origin, CSRF and role-cookie behavior is preserved.
+- Added `npm run test:production`: launches the actual production Next build behind ephemeral local HTTPS with a synthetic backend. It verifies Secure/HttpOnly/SameSite/host-only `__Host-` cookies, browser-inaccessible session cookie, unrelated/teacher-cookie stripping, exact Origin/CSRF, a classroom write, private report cache policy, password revocation, logout/deletion and unauthorized reads afterward. Readiness transitions to sanitized 503 when its owned fixture backend stops. Keys/fixture processes are cleaned up. A second check scans compiled browser JavaScript for server configuration and admin-key identifiers. This is local production-mode testing, not Render or real-Go acceptance.
+- Extended the existing Node 24 CI workflow with a timeout, production HTTPS checks and seven-day failure artifacts containing only synthetic browser data. Remote CI execution is not claimed.
+- Added `docs/DEPLOYMENT.md` with backend-first Render setup, exact production settings, DNS/TLS, rate/body/cache/log handling, rollback/revocation, shared-origin routing constraints and a real cross-portal/device release checklist. Read-only inspection of the adjacent teacher frontend found no invitation activation page and the older room-text class input; those must be updated in the teacher repository. Both roles must share the origin and secure mode under the reviewed Go contract; simply assigning different subdomains is insufficient.
+- Actual checks: full browser suite **29/29 passed** on Node 26.13.1; isolated **Node 24.22.1** lint, type checking, **24/24 unit tests** and configured production build passed. Both production HTTPS/bundle checks **2/2 passed on Node 24.22.1**. Formatting and diff checks passed. A temporary Node runtime under `/tmp` was used without changing the project's dependencies or system Node.
+- F6 remains open only for real Go/PostgreSQL + teacher-portal integration, remote CI, Render/backend deployment and deployed DNS/TLS/browser/ingress/rollback acceptance. The user's existing database was not mutated and backend/database processes were not stopped.
+
+Final cleanup: frontend/test ports 3000/3100/3101 were confirmed closed; the production harness cleaned up its temporary HTTPS proxy, frontend, fixture backend and TLS keys. Final lint, formatting and diff checks passed.
