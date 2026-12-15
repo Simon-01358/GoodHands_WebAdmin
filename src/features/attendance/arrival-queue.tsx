@@ -259,7 +259,7 @@ export function ArrivalQueue({
                   <Button asChild variant="ghost">
                     <Link
                       prefetch={false}
-                      href={`/admin/teachers/${row.teacher_id}`}
+                      href={`/teachers/${row.teacher_id}`}
                     >
                       View teacher profile
                     </Link>

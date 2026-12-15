@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.beforeEach(async ({ page, request }) => {
   await request.post("http://127.0.0.1:3101/fixture/reset");
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
   await page
     .getByLabel("Password", { exact: true })

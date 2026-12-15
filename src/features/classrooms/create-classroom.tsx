@@ -28,7 +28,7 @@ export function CreateClassroom() {
         method: "POST",
         body,
       });
-      router.replace(`/admin/classrooms/${room.id}`);
+      router.replace(`//classrooms/${room.id}`);
       router.refresh();
     } catch (error) {
       setError(authMessage(error));
@@ -80,7 +80,7 @@ export function CreateClassroom() {
           {busy ? "Creating…" : "Save classroom"}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/admin/classrooms">Cancel</Link>
+          <Link href="/classrooms">Cancel</Link>
         </Button>
       </div>
     </form>

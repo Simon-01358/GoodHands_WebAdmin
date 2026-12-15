@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  basePath: "/admin",
   poweredByHeader: false,
   distDir: process.env.GOODHANDS_E2E === "1" ? ".next-e2e" : ".next",
   async headers() {

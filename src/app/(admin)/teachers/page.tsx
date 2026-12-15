@@ -36,7 +36,7 @@ export default async function TeachersPage({
         <Card>
           <p role="alert">{error.message}</p>
           <Button asChild className="mt-4">
-            <Link href="/admin/teachers">Reset filters</Link>
+            <Link href="/teachers">Reset filters</Link>
           </Button>
         </Card>
       </>
@@ -44,7 +44,7 @@ export default async function TeachersPage({
   }
   const teachers = (await readTeachers("list", { query: params })) as Teacher[];
   const pageUrl = (offset: number) =>
-    `/admin/teachers?${new URLSearchParams({ active: query.active, limit: String(query.limit), offset: String(offset) })}`;
+    `/teachers?${new URLSearchParams({ active: query.active, limit: String(query.limit), offset: String(offset) })}`;
   return (
     <>
       <PageHeading
@@ -53,7 +53,7 @@ export default async function TeachersPage({
         description="Register teachers, review their profiles and manage login access."
         action={
           <Button asChild>
-            <Link href="/admin/teachers/new">Register teacher</Link>
+            <Link href="/teachers/new">Register teacher</Link>
           </Button>
         }
       />
@@ -125,7 +125,7 @@ export default async function TeachersPage({
                     <td className="px-3 py-4">
                       <Link
                         prefetch={false}
-                        href={`/admin/teachers/${teacher.id}`}
+                        href={`/teachers/${teacher.id}`}
                         className="inline-flex min-h-11 items-center font-semibold text-primary"
                         aria-label={`View profile for ${teacher.full_name}`}
                       >

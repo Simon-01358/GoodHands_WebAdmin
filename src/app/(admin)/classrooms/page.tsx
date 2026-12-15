@@ -34,7 +34,7 @@ export default async function Classrooms({
   }
   const rooms = await readClassrooms(params);
   const page = (offset: number) =>
-    `/admin/classrooms?${new URLSearchParams({ active: query.active, limit: String(query.limit), offset: String(offset) })}`;
+    `/classrooms?${new URLSearchParams({ active: query.active, limit: String(query.limit), offset: String(offset) })}`;
   return (
     <>
       <PageHeading
@@ -43,7 +43,7 @@ export default async function Classrooms({
         description="Manage physical teaching rooms. Retire rooms with class history by deactivating them."
         action={
           <Button asChild>
-            <Link href="/admin/classrooms/new">Create classroom</Link>
+            <Link href="/classrooms/new">Create classroom</Link>
           </Button>
         }
       />
@@ -95,7 +95,7 @@ export default async function Classrooms({
                   {room.name ?? "No room name"}
                 </p>
                 <Link
-                  href={`/admin/classrooms/${room.id}`}
+                  href={`/classrooms/${room.id}`}
                   prefetch={false}
                   className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary"
                   aria-label={`View classroom ${room.code}`}

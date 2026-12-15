@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test.use({ timezoneId: "America/Los_Angeles" });
 async function login(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
   await page
     .getByLabel("Password", { exact: true })

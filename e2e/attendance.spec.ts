@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const api = "/api/backend/v1/";
 async function login(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
   await page
     .getByLabel("Password", { exact: true })

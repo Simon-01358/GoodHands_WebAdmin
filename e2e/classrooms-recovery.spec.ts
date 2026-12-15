@@ -5,7 +5,7 @@ const root = "/api/backend/v1/",
   unusedId = "55555555-5555-4555-8555-000000000002",
   inactiveId = "22222222-2222-4222-8222-000000000012";
 async function login(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
   await page
     .getByLabel("Password", { exact: true })

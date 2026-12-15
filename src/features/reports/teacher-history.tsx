@@ -40,8 +40,9 @@ export function TeacherHistory({
     load,
   );
   const path = `/admin/teachers/${id}/history`;
+  const routePath = `/teachers/${id}/history`;
   const page = (offset: number) =>
-    path +
+    routePath +
     "?" +
     new URLSearchParams({
       ...query,

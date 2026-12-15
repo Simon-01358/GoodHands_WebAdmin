@@ -94,7 +94,7 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
       await browserBusiness<null>(`admin/classrooms/${room.id}`, {
         method: "DELETE",
       });
-      router.replace("/admin/classrooms");
+      router.replace("//classrooms");
       router.refresh();
     } catch (e) {
       setError(authMessage(e));
@@ -257,7 +257,7 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
           </Dialog.Root>
         </div>
         <Button asChild variant="ghost" className="mt-5">
-          <Link href="/admin/classrooms">Back to classrooms</Link>
+          <Link href="/classrooms">Back to classrooms</Link>
         </Button>
       </Card>
     </div>

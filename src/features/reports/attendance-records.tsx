@@ -59,7 +59,7 @@ export function AttendanceRecords({
                   ) : (
                     <Link
                       className="underline underline-offset-4"
-                      href={`/admin/teachers/${row.teacher_id}/history?from=${row.attendance_date}&to=${row.attendance_date}`}
+                      href={`/teachers/${row.teacher_id}/history?from=${row.attendance_date}&to=${row.attendance_date}`}
                     >
                       {row.full_name}
                     </Link>
@@ -97,7 +97,7 @@ export function AttendanceRecords({
                       </Badge>
                       <Link
                         className="mt-3 block underline underline-offset-4"
-                        href={`/admin/teachers/${row.teacher_id}/recovery?from=${row.attendance_date}&to=${row.attendance_date}`}
+                        href={`/teachers/${row.teacher_id}/recovery?from=${row.attendance_date}&to=${row.attendance_date}`}
                       >
                         Review open class recovery
                       </Link>
@@ -130,7 +130,7 @@ export function AttendanceRecords({
                   ) : (
                     <Link
                       className="underline underline-offset-4"
-                      href={`/admin/teachers/${row.teacher_id}/history?from=${row.attendance_date}&to=${row.attendance_date}`}
+                      href={`/teachers/${row.teacher_id}/history?from=${row.attendance_date}&to=${row.attendance_date}`}
                     >
                       {row.full_name}
                     </Link>
@@ -175,7 +175,7 @@ export function AttendanceRecords({
               <p className="mt-4 text-sm">
                 <Link
                   className="underline underline-offset-4"
-                  href={`/admin/teachers/${row.teacher_id}/recovery?from=${row.attendance_date}&to=${row.attendance_date}`}
+                  href={`/teachers/${row.teacher_id}/recovery?from=${row.attendance_date}&to=${row.attendance_date}`}
                 >
                   Review open class recovery
                 </Link>

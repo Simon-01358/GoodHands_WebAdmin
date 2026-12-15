@@ -35,7 +35,7 @@ export default async function TeacherDetail({
         description={`Employee code · ${teacher.employee_code}`}
         action={
           <Button asChild variant="outline">
-            <Link href="/admin/teachers">Back to teachers</Link>
+            <Link href="/teachers">Back to teachers</Link>
           </Button>
         }
       />
@@ -52,12 +52,12 @@ export default async function TeacherDetail({
         <Card>
           <h2 className="text-lg font-semibold">Profile details</h2>
           <Button asChild variant="outline" className="mt-5">
-            <Link href={`/admin/teachers/${teacher.id}/recovery`}>
+            <Link href={`/teachers/${teacher.id}/recovery`}>
               Recover open class
             </Link>
           </Button>
           <Button asChild variant="outline" className="mt-5 ml-2">
-            <Link href={`/admin/teachers/${teacher.id}/history`}>
+            <Link href={`/teachers/${teacher.id}/history`}>
               Attendance history
             </Link>
           </Button>

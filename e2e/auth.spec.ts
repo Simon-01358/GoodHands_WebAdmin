@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 const origin = "http://localhost:3100";
 const base = "/api/backend/v1/auth/";
 async function login(page: import("@playwright/test").Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
   await page
     .getByLabel("Password", { exact: true })
@@ -162,7 +162,7 @@ test("revocation on navigation clears private UI", async ({
 test("login rate limit preserves Retry-After and actionable feedback", async ({
   page,
 }) => {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("limited@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

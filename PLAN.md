@@ -139,7 +139,7 @@ Teacher routes and directories below are reference context for the separate teac
 | `/teacher/login` | M10 personal-email/password login |
 | `/teacher` | M10 current arrival, approval status and open-class/start/end controls |
 | `/teacher/password` | M10 password change and return to login |
-| `/login` | Admin login |
+| `/admin/login` | Admin login |
 | `/admin` | Dashboard with school date and summary |
 | `/admin/arrivals` | Pending queue, status/date filter, confirm/reject dialog |
 | `/admin/teachers` | Paginated teacher registry |
@@ -607,8 +607,8 @@ Final F5 verification: all 28 browser tests passed in 4.1 minutes, and the mobil
 
 ## F6 local verification and Render preparation — 2026-12-08
 
-- Owner selected Render and `raphael.click`, and confirmed the backend/database are local only. Added an admin-first `render.yaml` with the canonical HTTPS origin, Node 24, manual deploys, an explicit unresolved backend URL and `/api/health`. No Render resource, DNS record or deployment was created.
-- Added no-store `/api/health`: credential-free Go readiness request, redirect rejection, at most three-second timeout, and sanitized 200 ready / 503 unavailable bodies. Added `npm run verify:backend`, which performs only credential-free GET probes. Live local Go checks passed: readiness 200; auth/me, daily, classrooms and teacher auth/me 401 UNAUTHORIZED. Reviewed backend checkout revision `a7ad5b56ffe11d876b5e3e23a7994e980b03b6f9`; readiness alone does not prove the running binary's exact revision or authenticated workflows.
+- Owner selected Render and `raphael.click`, and confirmed the backend/database are local only. Added an admin-first `render.yaml` with the canonical HTTPS origin, Node 24, manual deploys, an explicit unresolved backend URL and `/admin/api/health`. No Render resource, DNS record or deployment was created.
+- Added no-store `/admin/api/health`: credential-free Go readiness request, redirect rejection, at most three-second timeout, and sanitized 200 ready / 503 unavailable bodies. Added `npm run verify:backend`, which performs only credential-free GET probes. Live local Go checks passed: readiness 200; auth/me, daily, classrooms and teacher auth/me 401 UNAUTHORIZED. Reviewed backend checkout revision `a7ad5b56ffe11d876b5e3e23a7994e980b03b6f9`; readiness alone does not prove the running binary's exact revision or authenticated workflows.
 - Fixed duplicate/escaped duplicate auth JSON fields being accepted before upstream serialization. Auth now shares the existing strict top-level JSON reader; the new browser regression passed without issuing a login cookie. Existing body, Origin, CSRF and role-cookie behavior is preserved.
 - Added `npm run test:production`: launches the actual production Next build behind ephemeral local HTTPS with a synthetic backend. It verifies Secure/HttpOnly/SameSite/host-only `__Host-` cookies, browser-inaccessible session cookie, unrelated/teacher-cookie stripping, exact Origin/CSRF, a classroom write, private report cache policy, password revocation, logout/deletion and unauthorized reads afterward. Readiness transitions to sanitized 503 when its owned fixture backend stops. Keys/fixture processes are cleaned up. A second check scans compiled browser JavaScript for server configuration and admin-key identifiers. This is local production-mode testing, not Render or real-Go acceptance.
 - Extended the existing Node 24 CI workflow with a timeout, production HTTPS checks and seven-day failure artifacts containing only synthetic browser data. Remote CI execution is not claimed.
@@ -617,3 +617,10 @@ Final F5 verification: all 28 browser tests passed in 4.1 minutes, and the mobil
 - F6 remains open only for real Go/PostgreSQL + teacher-portal integration, remote CI, Render/backend deployment and deployed DNS/TLS/browser/ingress/rollback acceptance. The user's existing database was not mutated and backend/database processes were not stopped.
 
 Final cleanup: frontend/test ports 3000/3100/3101 were confirmed closed; the production harness cleaned up its temporary HTTPS proxy, frontend, fixture backend and TLS keys. Final lint, formatting and diff checks passed.
+
+
+## Shared-host admin path support — 2026-12-15
+
+- Updated the admin Next.js app to build under `/admin`: dashboard and protected routes use a route group so public URLs are `/admin`, `/admin/arrivals`, and so on; login is `/admin/login`; browser gateway and readiness paths are `/admin/api/backend/v1/*` and `/admin/api/health`. Browser links use base-path-aware Next.js navigation, while fetches, form actions, image assets and full-page auth redirects include the public prefix explicitly. Server redirects use route-relative paths so Next.js applies `basePath` once.
+- Updated Render Blueprint domain/auth origin to `goodhands.raphael.click`, health path to `/admin/api/health`, local instructions, and deployment runbook. Cloudflare/shared ingress must preserve `/admin` when proxying to Render and route `/teacher` to its separate service; ingress has not been configured.
+- Verification: lint, route type generation/typecheck and configured Webpack production build passed. Browser/unit tests were not run for this change. No server or deployment was started.

@@ -1,13 +1,13 @@
 import { AuthError, parseSession } from "@/lib/auth-contract";
 export function leaveSession(reason = "expired") {
-  window.location.replace(`/login?reason=${reason}`);
+  window.location.replace(`/admin/login?reason=${reason}`);
 }
 export async function authRequest(
   action: "login" | "me" | "logout" | "password",
   body?: unknown,
   csrf?: string,
 ) {
-  const response = await fetch(`/api/backend/v1/auth/${action}`, {
+  const response = await fetch(`/admin/api/backend/v1/auth/${action}`, {
     method: action === "me" ? "GET" : "POST",
     cache: "no-store",
     credentials: "same-origin",

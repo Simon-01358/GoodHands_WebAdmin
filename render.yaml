@@ -5,12 +5,12 @@ services:
     name: goodhands-admin
     runtime: node
     domains:
-      - raphael.click
+      - goodhands.raphael.click
     numInstances: 1
     autoDeployTrigger: "off"
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
-    healthCheckPath: /api/health
+    healthCheckPath: /admin/api/health
     envVars:
       - key: NODE_VERSION
         value: "24"
@@ -23,7 +23,7 @@ services:
       - key: GOODHANDS_API_TIMEOUT_MS
         value: "7000"
       - key: GOODHANDS_ADMIN_ORIGIN
-        value: https://raphael.click
+        value: https://goodhands.raphael.click
       - key: NEXT_PUBLIC_SCHOOL_TZ
         value: Asia/Vientiane
       - key: NEXT_PUBLIC_SCHOOL_NAME

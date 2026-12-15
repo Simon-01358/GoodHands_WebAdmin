@@ -12,6 +12,7 @@ export function DateControls({
   status?: ArrivalStatus;
   path: string;
 }) {
+  const routePath = path.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <form method="get" action={path} className="flex flex-wrap items-end gap-3">
       <label className="grid gap-2 text-sm">
@@ -38,7 +39,11 @@ export function DateControls({
         Apply filters
       </Button>
       <Button asChild variant="ghost">
-        <Link href={path + (status ? `?status=${status}` : "")}>Today</Link>
+        <Link
+          href={routePath + (status ? `?status=${status}` : "")}
+        >
+          Today
+        </Link>
       </Button>
       <p className="pb-3 text-xs text-muted-foreground">
         {publicConfig.schoolTimezone}

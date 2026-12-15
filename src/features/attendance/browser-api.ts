@@ -5,7 +5,7 @@ export async function attendanceRequest<T>(
   options: { body?: unknown; mutation?: boolean; signal?: AbortSignal } = {},
 ): Promise<T> {
   const session = options.mutation ? await authRequest("me") : null;
-  const response = await fetch(`/api/backend/v1/${path}`, {
+  const response = await fetch(`/admin/api/backend/v1/${path}`, {
     method: options.mutation ? "POST" : "GET",
     cache: "no-store",
     credentials: "same-origin",

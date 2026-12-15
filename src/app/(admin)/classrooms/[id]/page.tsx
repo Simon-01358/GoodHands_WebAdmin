@@ -28,7 +28,7 @@ export default async function Page({
         description={room.name ?? "Classroom registry record"}
         action={
           <Button asChild variant="outline">
-            <Link href="/admin/classrooms">Back to classrooms</Link>
+            <Link href="/classrooms">Back to classrooms</Link>
           </Button>
         }
       />

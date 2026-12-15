@@ -21,22 +21,22 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 const navigation = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/arrivals", label: "Arrivals", icon: CheckCheck },
-  { href: "/admin/teachers", label: "Teachers", icon: Users },
-  { href: "/admin/classrooms", label: "Classrooms", icon: Building2 },
-  { href: "/admin/reports/daily", label: "Reports", icon: BookOpen },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/arrivals", label: "Arrivals", icon: CheckCheck },
+  { href: "/teachers", label: "Teachers", icon: Users },
+  { href: "/classrooms", label: "Classrooms", icon: Building2 },
+  { href: "/reports/daily", label: "Reports", icon: BookOpen },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function Brand() {
   return (
     <Link
-      href="/admin"
+      href="/"
       className="flex shrink-0 flex-col items-center gap-3 rounded-lg px-3 py-1"
     >
       <Image
-        src="/branding/good-hands-laos.jpg"
+        src="/admin/branding/good-hands-laos.jpg"
         alt="Good Hands Laos"
         width={342}
         height={331}
@@ -63,6 +63,7 @@ function Brand() {
 
 function Navigation({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
+  const routePath = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <nav
       aria-label={mobile ? "Mobile navigation" : "Main navigation"}
@@ -70,7 +71,7 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
     >
       {navigation.map(({ href, label, icon: Icon }) => {
         const active =
-          href === "/admin" ? pathname === href : pathname.startsWith(href);
+          href === "/" ? routePath === href : routePath.startsWith(href);
         const link = (
           <Link
             href={href}
@@ -112,8 +113,9 @@ export function AdminShell({
   adminEmail: string;
 }) {
   const pathname = usePathname();
+  const routePath = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
   const current = navigation.find(({ href }) =>
-    href === "/admin" ? pathname === href : pathname.startsWith(href),
+    href === "/" ? routePath === href : routePath.startsWith(href),
   );
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">

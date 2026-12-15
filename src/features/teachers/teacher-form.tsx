@@ -43,7 +43,7 @@ export function TeacherForm() {
         method: "POST",
         body,
       });
-      router.replace(`/admin/teachers/${teacher.id}?created=1`);
+      router.replace(`//teachers/${teacher.id}?created=1`);
       router.refresh();
     } catch (e) {
       setError(authMessage(e));
@@ -105,7 +105,7 @@ export function TeacherForm() {
           {busy ? "Saving…" : "Save teacher profile"}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/admin/teachers">Cancel</Link>
+          <Link href="/teachers">Cancel</Link>
         </Button>
       </div>
     </form>

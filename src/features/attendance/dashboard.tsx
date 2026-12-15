@@ -47,7 +47,7 @@ export function Dashboard({
     load,
   );
   const summary = attendanceSummary(data);
-  const queue = `/admin/arrivals?date=${date}&status=pending`;
+  const queue = `/arrivals?date=${date}&status=pending`;
   return (
     <>
       <PageHeading
@@ -201,7 +201,7 @@ export function Dashboard({
                 >
                   <div className="min-w-0">
                     <Link
-                      href={`/admin/teachers/${row.teacher_id}`}
+                      href={`/teachers/${row.teacher_id}`}
                       className="inline-flex min-h-11 items-center font-semibold text-primary"
                     >
                       {row.full_name}
@@ -227,7 +227,7 @@ export function Dashboard({
             classes.
           </p>
           <Button asChild variant="outline" className="mt-5">
-            <Link href={`/admin/reports/daily?date=${date}`}>Daily report</Link>
+            <Link href={`/reports/daily?date=${date}`}>Daily report</Link>
           </Button>
         </Card>
         <Card className="bg-accent-soft">
@@ -252,7 +252,7 @@ export function Dashboard({
             every 15 seconds while visible and online.
           </p>
           <Button asChild variant="outline" className="mt-6 w-full">
-            <Link href="/admin/teachers">Manage teachers</Link>
+            <Link href="/teachers">Manage teachers</Link>
           </Button>
         </Card>
       </div>

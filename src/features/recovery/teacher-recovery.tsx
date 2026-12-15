@@ -42,8 +42,9 @@ export function TeacherRecovery({
   );
   const open = data.filter((row) => row.open_session_id);
   const path = `/admin/teachers/${id}/recovery`;
+  const routePath = `/teachers/${id}/recovery`;
   const page = (offset: number) =>
-    path +
+    routePath +
     "?" +
     new URLSearchParams({
       ...query,

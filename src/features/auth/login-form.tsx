@@ -43,7 +43,7 @@ export function LoginForm() {
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm sm:p-9">
         <div className="mb-8 flex justify-center">
           <Image
-            src="/branding/good-hands-laos.jpg"
+            src="/admin/branding/good-hands-laos.jpg"
             alt="Good Hands Laos"
             width={342}
             height={331}

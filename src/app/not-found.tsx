@@ -10,7 +10,7 @@ export default function NotFound() {
         This address doesn’t match a page in the admin portal.
       </p>
       <Button asChild>
-        <Link href="/admin">Back to overview</Link>
+        <Link href="/">Back to overview</Link>
       </Button>
     </main>
   );

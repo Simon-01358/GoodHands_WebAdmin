@@ -9,7 +9,7 @@ export async function browserBusiness<T>(
   } = {},
 ): Promise<T> {
   const session = options.method ? await authRequest("me") : null;
-  const response = await fetch(`/api/backend/v1/${path}`, {
+  const response = await fetch(`/admin/api/backend/v1/${path}`, {
     method: options.method ?? "GET",
     cache: "no-store",
     credentials: "same-origin",

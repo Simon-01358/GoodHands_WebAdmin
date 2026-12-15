@@ -11,6 +11,7 @@ export function InvalidFilters({
   message: string;
   path: string;
 }) {
+  const routePath = path.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <>
       <PageHeading
@@ -21,7 +22,7 @@ export function InvalidFilters({
       <Card>
         <p role="alert">{message}</p>
         <Button asChild className="mt-4">
-          <Link href={path}>Reset filters</Link>
+          <Link href={routePath}>Reset filters</Link>
         </Button>
       </Card>
     </>

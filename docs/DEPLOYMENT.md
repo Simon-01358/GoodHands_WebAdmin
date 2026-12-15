@@ -1,7 +1,7 @@
 # Render deployment and release acceptance
 
-Updated 2026-12-08. Selected provider: Render. Selected canonical origin:
-`https://raphael.click`. Nothing has been deployed by this work. The backend and
+Updated 2026-12-15. Selected provider: Render. Selected canonical origin:
+`https://goodhands.raphael.click`. The admin app is built with Next.js `basePath: "/admin"`. Nothing has been deployed by this work. The backend and
 database currently run only on the owner's machine.
 
 ## Deployment order
@@ -21,12 +21,12 @@ database currently run only on the owner's machine.
    timezone/name and manual deploy mode. Build with `npm ci --include=dev && npm run
    build`; start with `npm start`. The existing start command listens on `0.0.0.0`
    and Next honors Render's `PORT`. [Web service requirements](https://render.com/docs/web-services).
-5. Add/verify `raphael.click` on the admin service, then apply the exact DNS values
+5. Add/verify `goodhands.raphael.click` on the admin service, then apply the exact DNS values
    shown in Render's dashboard at the DNS provider. Check existing DNS records
    before replacing anything. Render manages the custom-domain TLS certificate;
    verify HTTPS is ready before login. Use the canonical root domain for all auth,
    rather than its www or onrender alias. [Custom domains](https://render.com/docs/custom-domains).
-6. `/api/health` returns only `{"status":"ready"}` with 200 when Go `/ready` is ready,
+6. `/admin/api/health` returns only `{"status":"ready"}` with 200 when Go `/ready` is ready,
    or `{"status":"unavailable"}` with 503. The no-store probe uses no incoming
    credentials, rejects redirects, and times out within three seconds. It does not
    establish successful admin login. The Blueprint uses this route for readiness.
@@ -44,16 +44,16 @@ local formatting is not a Render API validation. [Blueprint reference](https://r
 
 | Service | Setting | Production value |
 | --- | --- | --- |
-| Admin | `GOODHANDS_ADMIN_ORIGIN` | `https://raphael.click` |
+| Admin | `GOODHANDS_ADMIN_ORIGIN` | `https://goodhands.raphael.click` |
 | Admin | `GOODHANDS_API_BASE_URL` | Deployed Go origin supplied in Render; private HTTP or trusted HTTPS |
 | Admin | `GOODHANDS_API_TIMEOUT_MS` | `7000` |
 | Admin | `NEXT_PUBLIC_SCHOOL_TZ` | `Asia/Vientiane` |
 | Admin | `NEXT_PUBLIC_SCHOOL_NAME` | `Good Hands Laos` |
-| Go | `ADMIN_AUTH_ORIGIN` | `https://raphael.click` |
-| Go | `TEACHER_AUTH_ORIGIN` | `https://raphael.click` |
+| Go | `ADMIN_AUTH_ORIGIN` | `https://goodhands.raphael.click` |
+| Go | `TEACHER_AUTH_ORIGIN` | `https://goodhands.raphael.click` |
 | Go | `ADMIN_AUTH_COOKIE_SECURE`, `TEACHER_AUTH_COOKIE_SECURE` | `true` |
 | Go | `ADMIN_AUTH_LOGIN_SINGLE_REPLICA`, `TEACHER_AUTH_LOGIN_SINGLE_REPLICA` | `true`; keep one Go replica |
-| Go | `TEACHER_ONBOARDING_URL` | `https://raphael.click/teacher/activate`, once the teacher page is available |
+| Go | `TEACHER_ONBOARDING_URL` | `https://goodhands.raphael.click/teacher/activate`, once the teacher page is available |
 | Go | `SCHOOL_TZ` | `Asia/Vientiane` |
 | Go | `KIOSK_ROUTES_ENABLED` | `false` |
 
@@ -68,8 +68,8 @@ belongs in the environment.
 ## Teacher portal address and shared origin
 
 A portal URL is its browser address, not its product name. The intended paths are
-`https://raphael.click/admin` for administrators and
-`https://raphael.click/teacher` for teachers. These are separate frontend projects.
+`https://goodhands.raphael.click/admin` for administrators and
+`https://goodhands.raphael.click/teacher` for teachers. These are separate frontend projects.
 This admin deployment supplies the admin paths only.
 
 Backend revision `a7ad5b56ffe11d876b5e3e23a7994e980b03b6f9` checks that admin and
@@ -140,7 +140,7 @@ features in this admin repository.
 
 Deployed acceptance must include:
 
-1. Sign in through `/login`; verify secure cookie flags, reload restoration,
+1. Sign in through `/admin/login`; verify secure cookie flags, reload restoration,
    backend-derived identity and protected daily/classroom reads.
 2. Create a disposable teacher/classroom, issue and replace invitations; verify
    old-link rejection and new-link activation in the teacher portal. Never send
@@ -169,7 +169,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run format:check
-GOODHANDS_API_BASE_URL=http://127.0.0.1:8080 GOODHANDS_ADMIN_ORIGIN=https://raphael.click npm run build
+GOODHANDS_API_BASE_URL=http://127.0.0.1:8080 GOODHANDS_ADMIN_ORIGIN=https://goodhands.raphael.click npm run build
 npm run test:e2e
 npm run test:production
 npm run verify:backend

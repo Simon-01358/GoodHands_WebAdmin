@@ -8,14 +8,14 @@ import { schoolToday } from "@/lib/dates";
 import type { Teacher } from "@/features/teachers/contract";
 import { uuidPattern } from "@/features/teachers/contract";
 import { historyQuery } from "@/features/recovery/contract";
-import { TeacherHistory } from "@/features/reports/teacher-history";
+import { TeacherRecovery } from "@/features/recovery/teacher-recovery";
 import {
   searchParameters,
   InvalidFilters,
 } from "@/features/attendance/invalid-filters";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
-export const metadata = { title: "Attendance history" };
+export const metadata = { title: "Class recovery" };
 export default async function Page({
   params,
   searchParams,
@@ -48,9 +48,9 @@ export default async function Page({
     if (!(e instanceof AuthError)) throw e;
     return (
       <InvalidFilters
-        title="Attendance history"
+        title="Class recovery"
         message={e.message}
-        path={`/admin/teachers/${id}/history`}
+        path={`/admin/teachers/${id}/recovery`}
       />
     );
   }
@@ -58,16 +58,16 @@ export default async function Page({
   return (
     <>
       <PageHeading
-        eyebrow="Teacher attendance history"
-        title="Attendance history"
-        description={`${teacher.full_name} · ${teacher.employee_code} · ${teacher.active ? "Active" : "Inactive"}. Review recorded attendance days and backend teaching totals.`}
+        eyebrow="Teacher class recovery"
+        title="Class recovery"
+        description={`${teacher.full_name} · ${teacher.employee_code} · ${teacher.active ? "Active" : "Inactive"}. Close a class only after verifying that recovery is needed.`}
         action={
           <Button asChild variant="outline">
-            <Link href={`/admin/teachers/${id}`}>Back to teacher</Link>
+            <Link href={`/teachers/${id}`}>Back to teacher</Link>
           </Button>
         }
       />
-      <TeacherHistory
+      <TeacherRecovery
         key={input.toString()}
         id={id}
         initial={initial}

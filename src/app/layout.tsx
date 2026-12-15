@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: {
     icon: {
-      url: "/branding/tab-icon.svg",
+      url: "/admin/branding/tab-icon.svg",
       type: "image/svg+xml",
       sizes: "any",
     },
-    apple: "/branding/good-hands-laos.jpg",
+    apple: "/admin/branding/good-hands-laos.jpg",
   },
 };
 
