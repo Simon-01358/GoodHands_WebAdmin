@@ -1253,3 +1253,12 @@ There is no admin-list API, public signup/reset-email API, teacher self-history
 API, general class-detail/list API, profile-edit/delete API or audit-read API in
 this release. Operator commands cover credential provisioning/reset/revocation;
 the HTTP registry PATCH supports activity only.
+# Subject registry (backend schema 12)
+
+The admin portal manages the subject list at `/admin/subjects` through its
+same-origin gateway. Backend operations are POST/GET `/api/v1/admin/subjects`,
+GET/PATCH/DELETE `/api/v1/admin/subjects/{id}`. A subject has `id`, unique
+`code`, required `name`, `active`, `created_at`, and `updated_at`. PATCH can
+change code/name/activity. DELETE succeeds only while no teaching session
+references the subject; otherwise show `SUBJECT_IN_USE` and offer deactivation.
+Subject changes do not rewrite a session's saved name snapshot.
