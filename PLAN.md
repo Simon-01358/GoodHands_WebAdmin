@@ -644,3 +644,7 @@ Final cleanup: frontend/test ports 3000/3100/3101 were confirmed closed; the pro
 
 - Reviewed the failed Render build of `366c0dc` and preserved the existing uncommitted fixes: subject row actions use supported Button props/classes instead of unsupported `size`/`destructive` props, and BusinessPath includes the subject collection/item paths. Formatted the subject manager for readable maintenance.
 - Verification: lint, route/type checking, all 31 existing unit tests, diff checks and a configured Webpack production build passed locally on Node 26.13.1. Build includes the subject management page and allowlisted subject gateway. No browser/navigation behavior was changed or browser suite run for this compile repair. Node 24 remains the Render target; no Render redeploy was initiated. The fixes must be committed and pushed before deploying the latest commit.
+
+## Subject creation fix — 2026-12-23
+
+The Add subject button now submits its form. The form clears only after a successful create request, so admins can correct their entries if the request fails. Lint, typecheck, all 31 unit tests, the production build and `git diff --check` passed. Live authenticated creation remains unverified.

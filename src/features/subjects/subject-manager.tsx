@@ -13,14 +13,16 @@ export function SubjectManager({ items }: { items: Subject[] }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function run(work: () => Promise<unknown>) {
-    if (busy || !online) return;
+    if (busy || !online) return false;
     setBusy(true);
     setError("");
     try {
       await work();
       router.refresh();
+      return true;
     } catch (e) {
       setError(authMessage(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -28,16 +30,17 @@ export function SubjectManager({ items }: { items: Subject[] }) {
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget;
-    await run(() =>
+    const data = new FormData(f);
+    const created = await run(() =>
       browserBusiness("admin/subjects", {
         method: "POST",
         body: {
-          code: new FormData(f).get("code"),
-          name: new FormData(f).get("name"),
+          code: data.get("code"),
+          name: data.get("name"),
         },
       }),
     );
-    f.reset();
+    if (created) f.reset();
   }
   return (
     <div className="grid gap-6">
@@ -71,7 +74,7 @@ export function SubjectManager({ items }: { items: Subject[] }) {
             disabled={busy || !online}
           />
         </label>
-        <Button disabled={busy || !online}>Add subject</Button>
+        <Button type="submit" disabled={busy || !online}>Add subject</Button>
       </form>
       {items.length ? (
         <div className="overflow-x-auto">
@@ -109,7 +112,7 @@ function SubjectRow({
 }: {
   subject: Subject;
   busy: boolean;
-  run: (f: () => Promise<unknown>) => Promise<void>;
+  run: (f: () => Promise<unknown>) => Promise<boolean>;
 }) {
   const [code, setCode] = useState(s.code),
     [name, setName] = useState(s.name);
