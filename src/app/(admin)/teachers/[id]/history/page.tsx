@@ -70,6 +70,8 @@ export default async function Page({
       <TeacherHistory
         key={input.toString()}
         id={id}
+        name={teacher.full_name}
+        code={teacher.employee_code}
         initial={initial}
         query={query}
       />

@@ -11,15 +11,20 @@ import { publicConfig } from "@/lib/config";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { TeacherPeriodReport } from "./teacher-period-report";
 
 export function TeacherHistory({
   id,
   initial,
   query,
+  name,
+  code,
 }: {
   id: string;
   initial: DailyAttendance[];
   query: ReturnType<typeof historyQuery>;
+  name: string;
+  code: string;
 }) {
   const serialized = new URLSearchParams({
     from: query.from,
@@ -98,6 +103,14 @@ export function TeacherHistory({
           available.
         </p>
       </Card>
+      <TeacherPeriodReport
+        key={`${id}:${query.from}:${query.to}`}
+        id={id}
+        name={name}
+        code={code}
+        from={query.from}
+        to={query.to}
+      />
       {!online && (
         <p role="status" className="mb-5">
           You’re offline. Showing the last loaded records.

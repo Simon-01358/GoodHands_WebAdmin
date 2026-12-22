@@ -18,7 +18,7 @@ test.beforeEach(async ({ page, request }) => {
   await login(page);
   await request.post("http://127.0.0.1:3101/fixture/attendance");
   const rows = await (
-    await page.request.get("/api/backend/v1/attendance/daily")
+    await page.request.get("/admin/api/backend/v1/attendance/daily")
   ).json();
   today = rows[0].attendance_date;
 });
@@ -204,13 +204,15 @@ test("report page and gateway reads require an admin session independently", asy
   await expect(page.getByLabel("To", { exact: true })).toHaveValue(today);
   await expect(page.getByRole("table")).toContainText("90 completed minutes");
   await context.clearCookies();
-  const daily = await context.request.get("/api/backend/v1/attendance/daily");
+  const daily = await context.request.get(
+    "/admin/api/backend/v1/attendance/daily",
+  );
   expect(daily.status()).toBe(401);
   expect(daily.headers()["cache-control"]).toBe("no-store");
   expect(
     (
       await context.request.get(
-        `/api/backend/v1/attendance/teachers/${id}?from=${today}&to=${today}`,
+        `/admin/api/backend/v1/attendance/teachers/${id}?from=${today}&to=${today}`,
       )
     ).status(),
   ).toBe(401);
@@ -218,4 +220,52 @@ test("report page and gateway reads require an admin session independently", asy
   await expect(page).toHaveURL(/\/login/);
   await page.goto(`/admin/teachers/${id}/history`);
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("teacher period summary loads beyond the displayed page and estimates hourly pay", async ({
+  page,
+}) => {
+  const inactive = "22222222-2222-4222-8222-000000000012";
+  const prior = new Date(today + "T00:00:00Z");
+  prior.setUTCDate(prior.getUTCDate() - 1);
+  await page.goto(
+    `/admin/teachers/${inactive}/history?from=${prior.toISOString().slice(0, 10)}&to=${today}&limit=1&offset=1`,
+  );
+  await expect(page.getByText("1 recorded days on this page.")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Load period summary", exact: true })
+    .click();
+  const summary = page
+    .getByRole("heading", { name: "Teacher period summary" })
+    .locator("..");
+  await expect(
+    summary.getByText("Recorded attendance days").locator(".."),
+  ).toContainText("2");
+  await expect(summary).toContainText("Review required: 1 open class");
+  await expect(summary.getByLabel("Hourly rate")).toHaveValue("");
+  await page.goto(
+    `/admin/teachers/22222222-2222-4222-8222-000000000002/history?from=${today}&to=${today}`,
+  );
+  await page
+    .getByRole("button", { name: "Load period summary", exact: true })
+    .click();
+  await page.getByLabel("Hourly rate").fill("10.25");
+  await expect(
+    page.getByText("Estimated teaching pay: 15.38 LAK"),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.route("**/api/backend/v1/attendance/teachers/**", (route) =>
+    route.fulfill({ status: 503, json: { error: { message: "Unavailable" } } }),
+  );
+  await page.getByRole("button", { name: "Reload period summary" }).click();
+  await expect(page.getByText(/no partial totals are shown/)).toBeVisible();
+  await expect(page.getByText("Estimated teaching pay: 15.38 LAK")).toHaveCount(
+    0,
+  );
 });

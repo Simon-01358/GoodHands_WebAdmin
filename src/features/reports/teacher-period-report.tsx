@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { browserBusiness } from "@/lib/browser-business";
+import type { DailyAttendance } from "@/features/attendance/contract";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { estimatePay, loadPeriod, summarizePeriod } from "./period-summary";
+
+export function TeacherPeriodReport({
+  id,
+  name,
+  code,
+  from,
+  to,
+}: {
+  id: string;
+  name: string;
+  code: string;
+  from: string;
+  to: string;
+}) {
+  const [rows, setRows] = useState<DailyAttendance[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [loadedAt, setLoadedAt] = useState("");
+  const [rate, setRate] = useState("");
+  const [currency, setCurrency] = useState("LAK");
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+
+  async function load() {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setRows(null);
+    setError("");
+    try {
+      const all = await loadPeriod(id, from, to, (offset) => {
+        const query = new URLSearchParams({
+          from,
+          to,
+          limit: "100",
+          offset: String(offset),
+        });
+        return browserBusiness<DailyAttendance[]>(
+          `attendance/teachers/${id}?${query}`,
+          {
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(15000),
+            ]),
+          },
+        );
+      });
+      if (!controller.signal.aborted) {
+        setRows(all);
+        setLoadedAt(new Date().toISOString());
+      }
+    } catch {
+      if (!controller.signal.aborted)
+        setError(
+          "The full report could not be loaded. Check your connection and try again; no partial totals are shown.",
+        );
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+
+  const summary = rows === null ? null : summarizePeriod(rows);
+  const amount = summary ? estimatePay(summary.minutes, rate) : null;
+  return (
+    <Card className="mb-6">
+      <h2 className="text-xl font-semibold">Teacher period summary</h2>
+      <p className="mt-2 text-sm">
+        {name} · {code}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {from} to {to}, inclusive
+      </p>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Load every recorded day in the selected range to review teaching time
+        for hourly pay. Pagination below does not limit this summary.
+      </p>
+      <Button className="mt-4" disabled={busy} onClick={() => void load()}>
+        {busy
+          ? "Loading full period…"
+          : summary
+            ? "Reload period summary"
+            : "Load period summary"}
+      </Button>
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+      {summary && (
+        <div className="mt-5" aria-live="polite">
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              [
+                "Completed teaching time",
+                `${summary.hours} h ${summary.remainder} min`,
+              ],
+              ["Completed teaching hours (decimal)", summary.decimalHours],
+              ["Classes recorded (includes open)", String(summary.classes)],
+              ["Recorded attendance days", String(summary.days)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-lg border border-border p-4">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="mt-2 text-xl font-semibold break-words">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-sm">
+            {summary.minutes} completed minutes. Hourly pay calculation:{" "}
+            {summary.minutes} ÷ 60 × hourly rate. Use minutes for the
+            calculation; decimal hours are rounded for display.
+          </p>
+          <fieldset className="mt-5 rounded-lg border border-border p-4">
+            <legend className="px-2 font-semibold">Hourly pay estimate</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm">
+                Hourly rate
+                <Input
+                  value={rate}
+                  onChange={(event) => setRate(event.target.value)}
+                  inputMode="decimal"
+                  maxLength={12}
+                  placeholder="For example, 50000"
+                  aria-invalid={rate !== "" && amount === null}
+                />
+              </label>
+              <label className="grid gap-2 text-sm">
+                Currency or unit
+                <Input
+                  value={currency}
+                  onChange={(event) => setCurrency(event.target.value)}
+                  maxLength={20}
+                />
+              </label>
+            </div>
+            {rate !== "" && amount === null && (
+              <p className="mt-3 text-sm text-red-700">
+                Enter a nonnegative rate with up to 9 digits and 2 decimal
+                places, using a dot and no commas.
+              </p>
+            )}
+            <p className="mt-4 font-semibold" aria-live="polite">
+              Estimated teaching pay:{" "}
+              {amount !== null && currency.trim()
+                ? `${amount} ${currency.trim()}`
+                : "Enter a rate and currency"}
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Rate is entered for this report only and is not saved. The
+              estimate uses completed minutes and rounds the final amount to 2
+              decimal places. Confirm the school’s payment rules and rounding
+              before paying.
+            </p>
+          </fieldset>
+          {summary.open > 0 && (
+            <p className="mt-3 text-sm font-medium text-red-700" role="status">
+              Review required: {summary.open} open{" "}
+              {summary.open === 1 ? "class" : "classes"} in this period. Their
+              ongoing time contributes zero completed minutes.
+            </p>
+          )}
+          <p className="mt-3 text-xs text-muted-foreground">
+            Snapshot loaded at {loadedAt}. Reload before calculating pay.
+            Completed minutes use the backend’s confirmed-day totals. Missing
+            dates do not prove absence. This is a teaching-time summary; the
+            school’s hourly rates and payment rules determine pay.
+          </p>
+        </div>
+      )}
+      <p className="mt-4 text-xs text-muted-foreground">
+        Individual class times, classroom and course breakdowns are not
+        available from the current reporting API.
+      </p>
+    </Card>
+  );
+}

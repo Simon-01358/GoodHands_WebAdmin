@@ -57,6 +57,14 @@ The cookie mode is derived from the configured admin origin: HTTPS uses `__Host-
 - `/admin/teachers/[id]/history`: date-bounded, paginated recorded attendance days, available for active and inactive teachers and linked from profiles and daily reports.
 - Open classes on the dashboard and report/history rows link to explicit admin recovery.
 
+Teacher history also offers a full-period teaching-time summary: apply a date
+range, select **Load period summary**, and enter an hourly rate and currency to
+estimate pay from completed backend minutes. The summary reads every history
+page, includes inactive teachers, flags open classes and never treats the
+displayed page as the complete period. Rates are not saved. Individual class
+and course breakdowns require the backend extension described in
+[the teacher reporting plan](docs/TEACHER_REPORTING_PLAN.md).
+
 The auth gateway exposes only `/admin/api/backend/v1/auth/{login,me,logout,password}`. The gateway enforces exact methods, no query parameters, a streaming 4 KiB body limit, JSON field allowlists, Origin, mutation CSRF and session validation. Shared API keys and Authorization headers are rejected. Only the dedicated admin cookie is relayed; unrelated/teacher cookies are excluded, duplicate or wrong-mode admin cookies fail closed. Cookie relay validates names, host-only scope, Path, HttpOnly, Secure, SameSite, expiry and Max-Age. Protected responses use no-store, upstream redirects are rejected, and errors never log credential material.
 
 Go owns accounts, expiry and revocation. CSRF lives only in transient browser memory, retrieved through `me`. Password changes revoke all account sessions and return to login. Failed password/CSRF/network requests preserve valid cookies. Logout revokes the Go session before clearing the cookie. Browser navigation after logout/password change performs a full reload to clear private client state. The default browser idle guard is 30 minutes; no background heartbeat keeps sessions alive. Go still independently authorizes every request.
