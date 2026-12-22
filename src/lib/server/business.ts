@@ -13,6 +13,8 @@ import { serverEnv } from "./env";
 export type BusinessPath =
   | "/admin/classrooms"
   | `/admin/classrooms/${string}`
+  | "/admin/subjects"
+  | `/admin/subjects/${string}`
   | `/attendance/teachers/${string}`
   | `/admin/sessions/${string}/end`;
 export type BusinessMethod = "GET" | "POST" | "PATCH" | "DELETE";
