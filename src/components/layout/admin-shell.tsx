@@ -8,6 +8,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
   Building2,
+  BookOpenCheck,
   CheckCheck,
   ChevronRight,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const navigation = [
   { href: "/arrivals", label: "Arrivals", icon: CheckCheck },
   { href: "/teachers", label: "Teachers", icon: Users },
   { href: "/classrooms", label: "Classrooms", icon: Building2 },
+  { href: "/subjects", label: "Subjects", icon: BookOpenCheck },
   { href: "/reports/daily", label: "Reports", icon: BookOpen },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
