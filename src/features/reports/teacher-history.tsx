@@ -103,14 +103,6 @@ export function TeacherHistory({
           available.
         </p>
       </Card>
-      <TeacherPeriodReport
-        key={`${id}:${query.from}:${query.to}`}
-        id={id}
-        name={name}
-        code={code}
-        from={query.from}
-        to={query.to}
-      />
       {!online && (
         <p role="status" className="mb-5">
           You’re offline. Showing the last loaded records.
@@ -156,6 +148,14 @@ export function TeacherHistory({
           </nav>
         </div>
       </Card>
+      <TeacherPeriodReport
+        key={`${id}:${query.from}:${query.to}`}
+        id={id}
+        name={name}
+        code={code}
+        from={query.from}
+        to={query.to}
+      />
     </>
   );
 }

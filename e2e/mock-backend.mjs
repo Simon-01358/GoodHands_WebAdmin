@@ -436,6 +436,85 @@ createServer(async (req, res) => {
     }
     return error(405, "METHOD_NOT_ALLOWED");
   }
+  const classReportPath = parsedUrl.pathname.match(
+    /^\/api\/v1\/attendance\/teachers\/([^/]+)\/classes$/,
+  );
+  if (classReportPath && req.method === "GET") {
+    const teacher = teachers.find((t) => t.id === classReportPath[1]);
+    if (!teacher) return error(404, "TEACHER_NOT_FOUND");
+    const from = parsedUrl.searchParams.get("from"),
+      to = parsedUrl.searchParams.get("to");
+    const days = [
+      ...new Set(
+        arrivals
+          .filter(
+            (a) =>
+              a.teacher_id === teacher.id &&
+              a.attendance_date >= from &&
+              a.attendance_date <= to,
+          )
+          .map((a) => a.attendance_date),
+      ),
+    ];
+    const classes = [...classSessions.values()]
+      .filter(
+        (s) =>
+          s.teacher_id === teacher.id &&
+          s.attendance_date >= from &&
+          s.attendance_date <= to,
+      )
+      .map((s) => ({
+        ...s,
+        arrival_status:
+          arrivals.find(
+            (a) =>
+              a.teacher_id === s.teacher_id &&
+              a.attendance_date === s.attendance_date,
+          )?.status ?? "pending",
+        credited_minutes: s.ended_at
+          ? Math.round(
+              (Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000,
+            )
+          : 0,
+      }));
+    if (teacher.employee_code === "T-002" && days.includes(localDate())) {
+      for (const [number, subject, start, end] of [
+        [1, "Mathematics", "02:00", "02:45"],
+        [2, "English", "02:45", "03:30"],
+      ])
+        classes.push({
+          id: `44444444-4444-4444-8444-${String(number + 20).padStart(12, "0")}`,
+          teacher_id: teacher.id,
+          attendance_date: localDate(),
+          room: "A-OLD",
+          subject,
+          started_at: `${localDate()}T${start}:00Z`,
+          ended_at: `${localDate()}T${end}:00Z`,
+          arrival_status: "confirmed",
+          credited_minutes: 45,
+        });
+    }
+    classes.sort(
+      (a, b) =>
+        a.attendance_date.localeCompare(b.attendance_date) ||
+        a.started_at.localeCompare(b.started_at) ||
+        a.id.localeCompare(b.id),
+    );
+    return send(200, {
+      teacher_id: teacher.id,
+      employee_code: teacher.employee_code,
+      full_name: teacher.full_name,
+      from,
+      to,
+      generated_at: new Date().toISOString(),
+      recorded_days: days.length,
+      total_room_minutes: classes.reduce(
+        (sum, s) => sum + s.credited_minutes,
+        0,
+      ),
+      classes,
+    });
+  }
   const historyPath = parsedUrl.pathname.match(
     /^\/api\/v1\/attendance\/teachers\/([^/]+)$/,
   );

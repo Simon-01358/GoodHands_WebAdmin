@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { browserBusiness } from "@/lib/browser-business";
-import type { DailyAttendance } from "@/features/attendance/contract";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { estimatePay, loadPeriod, summarizePeriod } from "./period-summary";
+import { estimatePay } from "./period-summary";
+import { parseClassReport, type ClassReport } from "./class-report";
+import { ClassBreakdown } from "./class-breakdown";
 
 export function TeacherPeriodReport({
   id,
@@ -21,7 +22,7 @@ export function TeacherPeriodReport({
   from: string;
   to: string;
 }) {
-  const [rows, setRows] = useState<DailyAttendance[] | null>(null);
+  const [report, setReport] = useState<ClassReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loadedAt, setLoadedAt] = useState("");
@@ -35,44 +36,49 @@ export function TeacherPeriodReport({
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
-    setRows(null);
+    setReport(null);
     setError("");
     try {
-      const all = await loadPeriod(id, from, to, (offset) => {
-        const query = new URLSearchParams({
-          from,
-          to,
-          limit: "100",
-          offset: String(offset),
-        });
-        return browserBusiness<DailyAttendance[]>(
-          `attendance/teachers/${id}?${query}`,
-          {
-            signal: AbortSignal.any([
-              controller.signal,
-              AbortSignal.timeout(15000),
-            ]),
-          },
-        );
-      });
+      const query = new URLSearchParams({ from, to });
+      const value = await browserBusiness<unknown>(
+        `attendance/teachers/${id}/classes?${query}`,
+        {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(15000),
+          ]),
+        },
+      );
+      const all = parseClassReport(value, id, from, to);
       if (!controller.signal.aborted) {
-        setRows(all);
-        setLoadedAt(new Date().toISOString());
+        setReport(all);
+        setLoadedAt(all.generated_at);
       }
     } catch {
       if (!controller.signal.aborted)
         setError(
-          "The full report could not be loaded. Check your connection and try again; no partial totals are shown.",
+          "The full class report could not be loaded. Check your connection and that the updated backend is deployed; no partial totals are shown. If the period has over 10,000 classes, choose a shorter date range.",
         );
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
 
-  const summary = rows === null ? null : summarizePeriod(rows);
+  const summary =
+    report === null
+      ? null
+      : {
+          days: report.recorded_days,
+          classes: report.classes.length,
+          open: report.classes.filter((row) => row.ended_at === null).length,
+          minutes: report.total_room_minutes,
+          hours: Math.floor(report.total_room_minutes / 60),
+          remainder: report.total_room_minutes % 60,
+          decimalHours: (report.total_room_minutes / 60).toFixed(4),
+        };
   const amount = summary ? estimatePay(summary.minutes, rate) : null;
   return (
-    <Card className="mb-6">
+    <Card className="mt-6">
       <h2 className="text-xl font-semibold">Teacher period summary</h2>
       <p className="mt-2 text-sm">
         {name} · {code}
@@ -81,8 +87,8 @@ export function TeacherPeriodReport({
         {from} to {to}, inclusive
       </p>
       <p className="mt-3 text-sm text-muted-foreground">
-        Load every recorded day in the selected range to review teaching time
-        for hourly pay. Pagination below does not limit this summary.
+        Load every class in the selected range to review teaching time for
+        hourly pay. Pagination above does not limit this summary.
       </p>
       <Button className="mt-4" disabled={busy} onClick={() => void load()}>
         {busy
@@ -96,8 +102,12 @@ export function TeacherPeriodReport({
           {error}
         </p>
       )}
-      {summary && (
+      {summary && report && (
         <div className="mt-5" aria-live="polite">
+          <ClassBreakdown report={report} />
+          <h3 className="mt-6 mb-4 text-lg font-semibold">
+            Period totals for hourly pay
+          </h3>
           <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               [
@@ -178,10 +188,6 @@ export function TeacherPeriodReport({
           </p>
         </div>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Individual class times, classroom and course breakdowns are not
-        available from the current reporting API.
-      </p>
     </Card>
   );
 }

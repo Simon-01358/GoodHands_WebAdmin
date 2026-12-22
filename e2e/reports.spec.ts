@@ -203,7 +203,15 @@ test("report page and gateway reads require an admin session independently", asy
   await expect(page.getByLabel("From", { exact: true })).toHaveValue(today);
   await expect(page.getByLabel("To", { exact: true })).toHaveValue(today);
   await expect(page.getByRole("table")).toContainText("90 completed minutes");
+  const classPath = `/admin/api/backend/v1/attendance/teachers/${id}/classes?from=${today}&to=${today}`;
+  expect((await context.request.get(classPath + "&limit=100")).status()).toBe(
+    400,
+  );
+  expect((await context.request.post(classPath)).status()).toBe(405);
   await context.clearCookies();
+  const classes = await context.request.get(classPath);
+  expect(classes.status()).toBe(401);
+  expect(classes.headers()["cache-control"]).toBe("no-store");
   const daily = await context.request.get(
     "/admin/api/backend/v1/attendance/daily",
   );
@@ -232,6 +240,20 @@ test("teacher period summary loads beyond the displayed page and estimates hourl
     `/admin/teachers/${inactive}/history?from=${prior.toISOString().slice(0, 10)}&to=${today}&limit=1&offset=1`,
   );
   await expect(page.getByText("1 recorded days on this page.")).toBeVisible();
+  expect(
+    await page
+      .getByRole("heading", { name: "Teacher period summary" })
+      .evaluate((heading) => {
+        const history = document.querySelector(
+          'nav[aria-label="Teacher history pagination"]',
+        );
+        return Boolean(
+          history &&
+          history.compareDocumentPosition(heading) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      }),
+  ).toBe(true);
   await page
     .getByRole("button", { name: "Load period summary", exact: true })
     .click();
@@ -250,6 +272,15 @@ test("teacher period summary loads beyond the displayed page and estimates hourl
     .getByRole("button", { name: "Load period summary", exact: true })
     .click();
   await page.getByLabel("Hourly rate").fill("10.25");
+  await expect(
+    page.getByRole("table", { name: "Teacher classes in selected period" }),
+  ).toContainText("Mathematics");
+  await expect(
+    page.getByRole("table", { name: "Teacher classes in selected period" }),
+  ).toContainText("English");
+  await expect(
+    page.getByRole("table", { name: "Teacher classes in selected period" }),
+  ).toContainText("1 h 30 min");
   await expect(
     page.getByText("Estimated teaching pay: 15.38 LAK"),
   ).toBeVisible();

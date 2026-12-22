@@ -1026,6 +1026,29 @@ available. Only dates with recorded arrival rows appear; missing days are not
 generated as absent rows. Existing teacher with no rows: `[]`. Unknown/malformed
 teacher ID with valid query: **404 TEACHER_NOT_FOUND**. Invalid date/range/page: **400**.
 
+### GET /api/v1/attendance/teachers/{id}/classes
+
+Added 2026-12-22 in the Go repository. Admin read; required, single `from` and
+`to` filters select 1–366 inclusive school dates. Other filters, including
+pagination, are rejected. Inactive teachers remain included.
+
+Returns a single snapshot with `teacher_id`, `employee_code`, `full_name`, `from`,
+`to`, `generated_at`, `recorded_days`, `total_room_minutes`, and `classes`.
+Each class is a SessionResponse with `arrival_status` and `credited_minutes`.
+Class order is attendance date, start time, UUID. Room values are historical
+snapshots; subjects are optional free text. Empty reports contain `classes: []`.
+The endpoint rejects periods over 10,000 classes with 400 rather than returning
+partial data. Unknown or malformed teacher UUIDs return 404.
+
+Identity, classes and daily-view totals come from one SQL statement. Credited
+minutes allocate the existing daily aggregate's integer rounding chronologically
+across completed classes on confirmed arrival days. Open/unconfirmed classes
+contribute zero. The class-minute sum therefore reconciles with existing daily
+totals. See [teacher report rules](TEACHER_REPORTING_PLAN.md).
+
+Deploy the backend before using the admin gateway at
+`/admin/api/backend/v1/attendance/teachers/{id}/classes`. No migration is required.
+
 ## Legacy kiosk routes
 
 All four routes below return **404 by default** because

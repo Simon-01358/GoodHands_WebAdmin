@@ -1,57 +1,64 @@
-# Teacher period reports and hourly pay
+# Teacher class reports and hourly pay
 
-Updated 2026-12-22.
+Updated 2026-12-22. Implemented in the admin and Go repositories; deployed acceptance remains pending.
 
-## Implemented in the admin frontend
+## Using the report
 
-Open Teachers → teacher profile → Attendance history, choose an inclusive date
-range of up to 366 days, apply the filters, and select Load period summary.
-The summary fetches all history pages using the existing authorized gateway;
-table pagination does not restrict the totals. Failed, duplicate, out-of-range,
-wrong-teacher or out-of-order responses cannot produce partial period totals.
+Open Teachers → teacher profile → Attendance history. Apply an inclusive date
+range of up to 366 days, scroll past the daily records and pagination, then
+select **Load period summary**. The summary covers the entire date range,
+independently of the table's page size or offset.
 
-The report identifies the teacher and employee code, selected period, recorded
-attendance days, class count including open classes, completed minutes, hours
-and minutes, decimal hours, open-class review count, and the load timestamp.
-Minutes are summed from Go's daily totals. Open class time is excluded and
-missing days are not inferred to be absent.
+The report lists every class with its date, historical classroom code, optional
+subject, start/end timestamps, state, and credited teaching time. Missing subjects
+are explicitly shown as not recorded. A subject breakdown shows class counts,
+credited time and open classes. Period totals identify the teacher and employee
+code, recorded days, classes, completed minutes, hours and decimal hours.
 
-The admin enters an hourly rate and currency/unit for this report only. Neither
-is persisted or sent to Go. The estimate is completed minutes × rate ÷ 60.
-Decimal arithmetic rounds only the final amount to two decimal places, half up;
-displayed decimal hours are not used in the calculation. This is an estimate,
-not a recorded payment or a payroll approval. Reload the snapshot and review
-open classes and the school's payment rules before using the amount.
+Enter an hourly rate and currency/unit for this report only. They stay in
+component memory and are not persisted or sent to Go. Estimated pay is credited
+minutes × rate ÷ 60, using integer decimal arithmetic and final half-up rounding
+to two decimal places. Displayed decimal hours are not used to calculate pay.
+This estimate does not record a payment or approve payroll.
 
-## Backend extension still required
+## API contract
 
-The existing [report contract](API_GUIDE.md#teacher-history) returns daily
-aggregates. It does not list each completed session, its classroom or subject.
-The existing ClassSession DTO appearing in mutation/current-state responses
-does not provide an admin session-list endpoint. No such endpoint is assumed
-or silently proxied by this frontend.
+Go: `GET /api/v1/attendance/teachers/{id}/classes?from=YYYY-MM-DD&to=YYYY-MM-DD`.
+Admin gateway: `GET /admin/api/backend/v1/attendance/teachers/{id}/classes` with
+required `from` and `to` filters. Other/duplicate query parameters are rejected.
+Go independently authorizes the admin; frontend requests use only the dedicated
+admin session through the allowlisted gateway. Responses use no-store. Inactive
+teachers remain included.
 
-To deliver a class-by-class report, add a separate admin-authorized report API
-in the Go repository. Finalize that API contract there before implementation:
+The response contains `teacher_id`, `employee_code`, `full_name`, `from`, `to`,
+`generated_at`, `recorded_days`, `total_room_minutes`, and `classes`. Each class
+has SessionResponse fields plus `arrival_status` and integer `credited_minutes`.
+Classes are ordered by school date, start time and UUID. An existing teacher with
+no records gets an empty class array and zero totals; unknown/malformed UUIDs
+return 404.
 
-- Teacher identity and inclusive school-date range; include inactive teachers.
-- Backend-calculated full-period totals independent of session pagination.
-- Each class's UUID, attendance date, historical classroom code, optional
-  subject, start and end timestamps, status and authoritative credited minutes.
-- Explain the existing confirmed-day credit rules, integer-minute rounding,
-  overnight attribution and admin recovery closures. Do not infer teaching
-  time from first-start to last-end or recalculate different totals in the UI.
-- Consistent snapshot/cursor semantics, bounded pagination, stable ordering,
-  and explicit completeness, so a changing report cannot overstate totals.
-- Admin role/session checks on every read, existing Origin/cookie contracts,
-  private/no-store responses, strict request and response validation.
+One SQL statement reads identity, attendance-view totals and classes from the same
+snapshot. Reports are bounded to 10,000 classes; larger reports return 400 asking
+for a shorter range, never a truncated total. No migration or new grant is needed.
 
-Subject is currently optional free text, not a course registry. Show a missing
-subject explicitly and do not invent course IDs, course rates or grouping
-rules. Course-specific hourly rates, saved rates, payment persistence, taxes,
-deductions, overtime and payroll approval need separate agreed contracts.
+## Time and rounding rules
 
-Once Go provides the class-list report, add its exact path to the same-origin
-gateway allowlist and show the session table and optional subject breakdown
-under each teacher's summary. The current feature does not claim that these
-class/course details are available.
+The existing daily view remains authoritative: completed classes on confirmed
+arrival days contribute durations, then the daily sum is rounded to integer
+minutes by PostgreSQL. Open classes and unconfirmed days add zero. The new query
+allocates that rounding chronologically using differences between successive
+rounded cumulative durations. Class and subject totals therefore sum exactly to
+the existing daily and period totals. Individually rounding each class could
+change historical credited time and is not used.
+
+Classes retain their attendance date, including overnight classes. Classroom codes
+retain historical snapshots. Subjects are optional free text, not a course registry.
+Missing dates do not prove absence. Reload the displayed snapshot before calculating
+pay, review open classes and apply the school's payment rules.
+
+## Deployment
+
+Deploy Go first, then the admin frontend. Preserve `/admin/*` Worker routing and
+existing cookie/Origin settings. Until Go has the endpoint, the report fails
+explicitly without falling back to a partial aggregate. No teacher frontend
+change is required for this report.

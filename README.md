@@ -59,10 +59,11 @@ The cookie mode is derived from the configured admin origin: HTTPS uses `__Host-
 
 Teacher history also offers a full-period teaching-time summary: apply a date
 range, select **Load period summary**, and enter an hourly rate and currency to
-estimate pay from completed backend minutes. The summary reads every history
-page, includes inactive teachers, flags open classes and never treats the
-displayed page as the complete period. Rates are not saved. Individual class
-and course breakdowns require the backend extension described in
+estimate pay from completed backend minutes. The summary appears at the end of
+the page and lists every class, its subject,
+subject totals and taught hours. It includes inactive teachers and flags open
+classes. Rates are not saved. Deploy the new backend report endpoint first;
+see the contract in
 [the teacher reporting plan](docs/TEACHER_REPORTING_PLAN.md).
 
 The auth gateway exposes only `/admin/api/backend/v1/auth/{login,me,logout,password}`. The gateway enforces exact methods, no query parameters, a streaming 4 KiB body limit, JSON field allowlists, Origin, mutation CSRF and session validation. Shared API keys and Authorization headers are rejected. Only the dedicated admin cookie is relayed; unrelated/teacher cookies are excluded, duplicate or wrong-mode admin cookies fail closed. Cookie relay validates names, host-only scope, Path, HttpOnly, Secure, SameSite, expiry and Max-Age. Protected responses use no-store, upstream redirects are rejected, and errors never log credential material.
