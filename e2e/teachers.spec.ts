@@ -171,7 +171,7 @@ test("teacher gateway rejects unsupported actions, foreign credentials, missing 
   context,
 }) => {
   const api = context.request;
-  const base = "/api/backend/v1/";
+  const base = "/admin/api/backend/v1/";
   expect((await api.get(base + "teachers?active=false")).status()).toBe(400);
   expect((await api.get(base + "teachers?limit=10&limit=20")).status()).toBe(
     400,

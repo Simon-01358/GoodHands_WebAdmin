@@ -22,7 +22,7 @@ test("overview and navigation keep backend requests behind the same-origin gatew
     if (request.url().includes(":8080") || request.url().includes(":3101"))
       backendCalls.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin$/);
   await expect(
     page.getByRole("heading", { name: "School overview" }),
@@ -51,7 +51,7 @@ test("overview and navigation keep backend requests behind the same-origin gatew
     ).toHaveAttribute("aria-current", "page");
   }
   expect(backendCalls).toEqual([]);
-  await page.goto("/does-not-exist");
+  await page.goto("/admin/does-not-exist");
   await expect(
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();

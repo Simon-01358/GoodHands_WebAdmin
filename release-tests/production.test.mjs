@@ -142,7 +142,7 @@ test(
         },
       );
       children.push(frontend);
-      await ready(`http://127.0.0.1:${frontendPort}/login`, frontend);
+      await ready(`http://127.0.0.1:${frontendPort}/admin/login`, frontend);
       browser = await chromium.launch({
         ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
           ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
@@ -184,16 +184,16 @@ test(
         { name: "goodhands_teacher_dev", value: "foreign", url: origin },
         { name: "unrelated", value: "private", url: origin },
       ]);
-      const health = await context.request.get("/api/health");
+      const health = await context.request.get("/admin/api/health");
       assert.equal(health.status(), 200);
       assert.deepEqual(await health.json(), { status: "ready" });
-      const me = await context.request.get("/api/backend/v1/auth/me");
+      const me = await context.request.get("/admin/api/backend/v1/auth/me");
       assert.equal(me.status(), 200);
       assert.equal(me.headers()["cache-control"], "no-store");
       const session = await me.json();
       assert.equal(
         (
-          await context.request.post("/api/backend/v1/admin/classrooms", {
+          await context.request.post("/admin/api/backend/v1/admin/classrooms", {
             headers: { Origin: origin },
             data: { code: "NO-CSRF" },
           })
@@ -202,7 +202,7 @@ test(
       );
       assert.equal(
         (
-          await context.request.post("/api/backend/v1/admin/classrooms", {
+          await context.request.post("/admin/api/backend/v1/admin/classrooms", {
             headers: {
               Origin: "https://foreign.example.test",
               "X-CSRF-Token": session.csrf_token,
@@ -247,7 +247,7 @@ test(
       );
       assert.equal(
         (
-          await context.request.get("/api/backend/v1/auth/me", {
+          await context.request.get("/admin/api/backend/v1/auth/me", {
             headers: { Cookie: `__Host-goodhands_admin=${original.value}` },
           })
         ).status(),
@@ -274,7 +274,7 @@ test(
       await expect(page).toHaveURL(/\/login/);
       assert.equal(
         (
-          await context.request.get("/api/backend/v1/admin/classrooms")
+          await context.request.get("/admin/api/backend/v1/admin/classrooms")
         ).status(),
         401,
       );

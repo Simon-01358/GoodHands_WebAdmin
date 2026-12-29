@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const root = "/api/backend/v1/",
+const root = "/admin/api/backend/v1/",
   roomId = "55555555-5555-4555-8555-000000000001",
   unusedId = "55555555-5555-4555-8555-000000000002",
   inactiveId = "22222222-2222-4222-8222-000000000012";

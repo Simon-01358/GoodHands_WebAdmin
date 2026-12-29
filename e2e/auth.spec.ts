@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const origin = "http://localhost:3100";
-const base = "/api/backend/v1/auth/";
+const base = "/admin/api/backend/v1/auth/";
 async function login(page: import("@playwright/test").Page) {
   await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.test");
