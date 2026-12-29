@@ -257,10 +257,7 @@ export function ArrivalQueue({
                 )}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Button asChild variant="ghost">
-                    <Link
-                      prefetch={false}
-                      href={`/teachers/${row.teacher_id}`}
-                    >
+                    <Link prefetch={false} href={`/teachers/${row.teacher_id}`}>
                       View teacher profile
                     </Link>
                   </Button>

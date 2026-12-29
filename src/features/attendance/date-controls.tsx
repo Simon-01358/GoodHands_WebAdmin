@@ -39,9 +39,7 @@ export function DateControls({
         Apply filters
       </Button>
       <Button asChild variant="ghost">
-        <Link
-          href={routePath + (status ? `?status=${status}` : "")}
-        >
+        <Link href={routePath + (status ? `?status=${status}` : "")}>
           Today
         </Link>
       </Button>

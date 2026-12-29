@@ -74,7 +74,9 @@ export function SubjectManager({ items }: { items: Subject[] }) {
             disabled={busy || !online}
           />
         </label>
-        <Button type="submit" disabled={busy || !online}>Add subject</Button>
+        <Button type="submit" disabled={busy || !online}>
+          Add subject
+        </Button>
       </form>
       {items.length ? (
         <div className="overflow-x-auto">

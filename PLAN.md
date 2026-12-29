@@ -659,3 +659,8 @@ Production migration/deployment and browser verification against the live backen
 
 - Added Classes and hours by role to each teacher's period report. Teacher, Assistant and Role not recorded each show their own class-row count, credited hours/minutes and open-class count. The report remains scoped to the selected teacher and full date range, independently of history pagination. Open classes count as rows and are explicitly flagged; only backend-credited completed time contributes hours. Existing role-minute totals remain compatible.
 - Verification: lint, typecheck, all 33 unit tests, targeted reporting browser check with mobile axe/overflow checks, changed-source formatting, diff checks and configured production build passed. The new regression covers multiple teacher/assistant rows, unknown roles, open rows and empty periods. Browser assertions verify independent class counts and credited time for both roles. Used synthetic local data; no backend/data changes or deployment. Local runtime is Node 26.13.1; Node 24 remains the configured deployment target.
+
+## Repository-wide formatting repair — 2026-12-30
+
+- Reproduced the GitHub Actions format-check failure and formatted all seven reported files: subject page/gateway/contract/manager/server module and attendance queue/date controls. Earlier role-summary verification checked changed report sources only and did not detect these existing repository-wide formatting failures.
+- The full `npm run format:check`, lint, typecheck, all 33 unit tests, configured production build and diff checks passed locally. Changes are formatting only; browser tests were not repeated. Remote GitHub Actions execution remains unverified until these changes are pushed. Local Node is 26.13.1; CI targets Node 24.
