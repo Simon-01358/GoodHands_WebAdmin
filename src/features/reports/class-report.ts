@@ -101,10 +101,27 @@ export function parseClassReport(
 }
 
 export function roleTotals(rows: ReportClass[]) {
-  const minutes = { teacher: 0, assistant: 0, unknown: 0 };
-  for (const row of rows)
-    minutes[row.class_role ?? "unknown"] += row.credited_minutes;
-  return minutes;
+  const summary = roleSummary(rows);
+  return {
+    teacher: summary.teacher.minutes,
+    assistant: summary.assistant.minutes,
+    unknown: summary.unknown.minutes,
+  };
+}
+
+export function roleSummary(rows: ReportClass[]) {
+  const totals = {
+    teacher: { classes: 0, minutes: 0, open: 0 },
+    assistant: { classes: 0, minutes: 0, open: 0 },
+    unknown: { classes: 0, minutes: 0, open: 0 },
+  };
+  for (const row of rows) {
+    const total = totals[row.class_role ?? "unknown"];
+    total.classes++;
+    total.minutes += row.credited_minutes;
+    if (row.ended_at === null) total.open++;
+  }
+  return totals;
 }
 
 export function subjectTotals(rows: ReportClass[]) {

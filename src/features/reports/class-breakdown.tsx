@@ -1,14 +1,14 @@
 import { schoolTimestamp } from "@/lib/dates";
 import { publicConfig } from "@/lib/config";
 import {
-  roleTotals,
+  roleSummary,
   subjectTotals,
   teachingTime,
   type ClassReport,
 } from "./class-report";
 
 export function ClassBreakdown({ report }: { report: ClassReport }) {
-  const minutes = roleTotals(report.classes);
+  const roles = roleSummary(report.classes);
   return (
     <>
       <h3 className="mt-6 text-lg font-semibold">Every class in this period</h3>
@@ -105,18 +105,33 @@ export function ClassBreakdown({ report }: { report: ClassReport }) {
               </tfoot>
             </table>
           </div>
-          <h3 className="mt-6 text-lg font-semibold">Credited hours by role</h3>
-          <dl>
+          <h3 className="mt-6 text-lg font-semibold">
+            Classes and hours by role
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            For this teacher and selected period. Class counts include open
+            classes; hours include credited completed time only.
+          </p>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             {(["teacher", "assistant", null] as const).map((role) => (
-              <div key={role ?? "unknown"} className="flex gap-3">
-                <dt>
+              <div
+                key={role ?? "unknown"}
+                className="rounded-lg border border-border p-4"
+              >
+                <dt className="font-medium">
                   {role === "teacher"
                     ? "Teacher"
                     : role === "assistant"
                       ? "Assistant"
                       : "Role not recorded"}
                 </dt>
-                <dd>{teachingTime(minutes[role ?? "unknown"])}</dd>
+                <dd className="mt-2 text-sm">
+                  {roles[role ?? "unknown"].classes}{" "}
+                  {roles[role ?? "unknown"].classes === 1 ? "class" : "classes"}{" "}
+                  · {teachingTime(roles[role ?? "unknown"].minutes)} credited
+                  {roles[role ?? "unknown"].open > 0 &&
+                    ` · ${roles[role ?? "unknown"].open} open`}
+                </dd>
               </div>
             ))}
           </dl>

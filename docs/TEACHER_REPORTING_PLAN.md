@@ -15,6 +15,11 @@ are explicitly shown as not recorded. A subject breakdown shows class counts,
 credited time and open classes. Period totals identify the teacher and employee
 code, recorded days, classes, completed minutes, hours and decimal hours.
 
+The role summary counts each class row separately for this teacher and period:
+Teacher and Assistant each show their own class count and credited hours/minutes.
+Historical classes without a role appear under Role not recorded. Counts include
+open classes with an explicit open count; their credited time remains zero.
+
 Enter an hourly rate and currency/unit for this report only. They stay in
 component memory and are not persisted or sent to Go. Estimated pay is credited
 minutes × rate ÷ 60, using integer decimal arithmetic and final half-up rounding

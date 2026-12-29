@@ -276,8 +276,20 @@ test("teacher period summary loads beyond the displayed page and estimates hourl
     page.getByRole("table", { name: "Teacher classes in selected period" }),
   ).toContainText("Assistant");
   await expect(
-    page.getByRole("heading", { name: "Credited hours by role" }),
+    page.getByRole("heading", { name: "Classes and hours by role" }),
   ).toBeVisible();
+  await expect(
+    page
+      .locator("dt")
+      .filter({ hasText: /^Teacher$/ })
+      .locator(".."),
+  ).toContainText("1 class · 0 h 45 min credited");
+  await expect(
+    page
+      .locator("dt")
+      .filter({ hasText: /^Assistant$/ })
+      .locator(".."),
+  ).toContainText("1 class · 0 h 45 min credited");
   await expect(
     page.getByRole("table", { name: "Teacher classes in selected period" }),
   ).toContainText("Mathematics");
