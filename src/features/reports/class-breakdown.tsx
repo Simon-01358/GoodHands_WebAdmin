@@ -1,8 +1,14 @@
 import { schoolTimestamp } from "@/lib/dates";
 import { publicConfig } from "@/lib/config";
-import { subjectTotals, teachingTime, type ClassReport } from "./class-report";
+import {
+  roleTotals,
+  subjectTotals,
+  teachingTime,
+  type ClassReport,
+} from "./class-report";
 
 export function ClassBreakdown({ report }: { report: ClassReport }) {
+  const minutes = roleTotals(report.classes);
   return (
     <>
       <h3 className="mt-6 text-lg font-semibold">Every class in this period</h3>
@@ -30,6 +36,7 @@ export function ClassBreakdown({ report }: { report: ClassReport }) {
                     "Date",
                     "Classroom",
                     "Subject",
+                    "Role",
                     "Started",
                     "Ended",
                     "State",
@@ -61,6 +68,13 @@ export function ClassBreakdown({ report }: { report: ClassReport }) {
                       {row.subject || "Not recorded"}
                     </td>
                     <td className="border-b border-border p-3">
+                      {row.class_role === "teacher"
+                        ? "Teacher"
+                        : row.class_role === "assistant"
+                          ? "Assistant"
+                          : "Role not recorded"}
+                    </td>
+                    <td className="border-b border-border p-3">
                       {schoolTimestamp(row.started_at)}
                     </td>
                     <td className="border-b border-border p-3">
@@ -81,7 +95,7 @@ export function ClassBreakdown({ report }: { report: ClassReport }) {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={6} scope="row" className="p-3">
+                  <th colSpan={7} scope="row" className="p-3">
                     Total credited teaching time
                   </th>
                   <td className="p-3 font-semibold whitespace-nowrap">
@@ -91,6 +105,21 @@ export function ClassBreakdown({ report }: { report: ClassReport }) {
               </tfoot>
             </table>
           </div>
+          <h3 className="mt-6 text-lg font-semibold">Credited hours by role</h3>
+          <dl>
+            {(["teacher", "assistant", null] as const).map((role) => (
+              <div key={role ?? "unknown"} className="flex gap-3">
+                <dt>
+                  {role === "teacher"
+                    ? "Teacher"
+                    : role === "assistant"
+                      ? "Assistant"
+                      : "Role not recorded"}
+                </dt>
+                <dd>{teachingTime(minutes[role ?? "unknown"])}</dd>
+              </div>
+            ))}
+          </dl>
           <h3 className="mt-6 text-lg font-semibold">Summary by subject</h3>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             {subjectTotals(report.classes).map((group) => (

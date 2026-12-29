@@ -274,6 +274,12 @@ test("teacher period summary loads beyond the displayed page and estimates hourl
   await page.getByLabel("Hourly rate").fill("10.25");
   await expect(
     page.getByRole("table", { name: "Teacher classes in selected period" }),
+  ).toContainText("Assistant");
+  await expect(
+    page.getByRole("heading", { name: "Credited hours by role" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Teacher classes in selected period" }),
   ).toContainText("Mathematics");
   await expect(
     page.getByRole("table", { name: "Teacher classes in selected period" }),

@@ -346,3 +346,30 @@ test("classroom and recovery gateway reject unsafe payloads, keys, dates and mis
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
 });
+
+test("admin creates, edits, deactivates, reactivates and deletes a subject", async ({
+  page,
+}) => {
+  await page.goto("/admin/subjects");
+  await page.getByLabel("Code", { exact: true }).fill("ROLE-MATH");
+  await page.getByLabel("Subject name", { exact: true }).fill("Math");
+  await page.getByRole("button", { name: "Add subject", exact: true }).click();
+  const row = page
+    .getByRole("row")
+    .filter({ has: page.getByLabel("ROLE-MATH code") });
+  await expect(row).toBeVisible();
+  await page.getByLabel("ROLE-MATH name").fill("Mathematics");
+  await row.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByLabel("ROLE-MATH name")).toHaveValue("Mathematics");
+  await row.getByRole("button", { name: "Deactivate", exact: true }).click();
+  await expect(
+    row.getByRole("cell", { name: "Inactive", exact: true }),
+  ).toBeVisible();
+  await row.getByRole("button", { name: "Activate", exact: true }).click();
+  await expect(
+    row.getByRole("cell", { name: "Active", exact: true }),
+  ).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await row.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(row).toHaveCount(0);
+});

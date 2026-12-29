@@ -648,3 +648,9 @@ Final cleanup: frontend/test ports 3000/3100/3101 were confirmed closed; the pro
 ## Subject creation fix — 2026-12-23
 
 The Add subject button now submits its form. The form clears only after a successful create request, so admins can correct their entries if the request fails. Lint, typecheck, all 31 unit tests, the production build and `git diff --check` passed. Live authenticated creation remains unverified.
+
+## 2026-12-29 per-class role acceptance
+
+Backend schema 13 stores teacher or assistant per class. One account may choose either role on each start. Historical sessions retain an unknown role. Admin report parser, role totals and report display passed unit, lint/type and 5 reporting browser scenarios plus the subject CRUD browser scenario.
+
+Production migration/deployment and browser verification against the live backend remain pending. Operator access failed with SCRAM channel binding check failed.

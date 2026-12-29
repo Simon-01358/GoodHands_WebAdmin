@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   parseClassReport,
   subjectTotals,
+  roleTotals,
 } from "../src/features/reports/class-report";
 
 const id = "22222222-2222-4222-8222-000000000001";
@@ -64,4 +65,24 @@ test("open classes and missing subjects remain visible without increasing credit
   assert.deepEqual(subjectTotals(result.classes), [
     { subject: null, classes: 1, minutes: 0, open: 1 },
   ]);
+});
+
+test("role totals preserve historical time and separate both roles for one person", () => {
+  const classes = [undefined, "assistant", "teacher"].map(
+    (class_role, index) => ({
+      ...row,
+      id: row.id.slice(0, -1) + index,
+      class_role,
+      credited_minutes: index + 1,
+    }),
+  );
+  const result = parse({ ...report, total_room_minutes: 6, classes });
+  assert.deepEqual(roleTotals(result.classes), {
+    teacher: 3,
+    assistant: 2,
+    unknown: 1,
+  });
+  assert.throws(() =>
+    parse({ ...report, classes: [{ ...row, class_role: "admin" }] }),
+  );
 });

@@ -6,6 +6,7 @@ import {
 import { parseSession, type ClassSession } from "@/features/recovery/contract";
 
 export type ReportClass = ClassSession & {
+  class_role?: "teacher" | "assistant" | null;
   arrival_status: ArrivalStatus;
   credited_minutes: number;
 };
@@ -58,6 +59,9 @@ export function parseClassReport(
     const s = parseSession(value);
     const row = value as Record<string, unknown>;
     if (
+      (row.class_role != null &&
+        row.class_role !== "teacher" &&
+        row.class_role !== "assistant") ||
       s.teacher_id !== id ||
       s.attendance_date < from ||
       s.attendance_date > to ||
@@ -73,6 +77,7 @@ export function parseClassReport(
     ids.add(s.id);
     return {
       ...s,
+      class_role: row.class_role ?? null,
       arrival_status: row.arrival_status as ArrivalStatus,
       credited_minutes: row.credited_minutes as number,
     };
@@ -93,6 +98,13 @@ export function parseClassReport(
     total_room_minutes: r.total_room_minutes as number,
     classes,
   };
+}
+
+export function roleTotals(rows: ReportClass[]) {
+  const minutes = { teacher: 0, assistant: 0, unknown: 0 };
+  for (const row of rows)
+    minutes[row.class_role ?? "unknown"] += row.credited_minutes;
+  return minutes;
 }
 
 export function subjectTotals(rows: ReportClass[]) {

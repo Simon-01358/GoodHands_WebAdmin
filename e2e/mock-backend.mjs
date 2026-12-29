@@ -3,12 +3,14 @@ import { createServer } from "node:http";
 import { randomBytes, createHmac, randomUUID } from "node:crypto";
 const sessions = new Map();
 let classrooms = [];
+let subjects = [];
 const classSessions = new Map();
 let closureAttempts = 0,
   conflictClosure = false,
   ambiguousClosure = false;
 const usedRooms = new Set();
 function resetClassrooms() {
+  subjects = [];
   classrooms = Array.from({ length: 12 }, (_, i) => ({
     id: `55555555-5555-4555-8555-${String(i + 1).padStart(12, "0")}`,
     code: `A-${String(i + 1).padStart(3, "0")}`,
@@ -377,6 +379,62 @@ createServer(async (req, res) => {
     return send(200, row);
   }
 
+  const subjectPath = parsedUrl.pathname.match(
+    /^\/api\/v1\/admin\/subjects(?:\/([^/]+))?$/,
+  );
+  if (subjectPath) {
+    if (
+      req.method !== "GET" &&
+      req.headers["x-csrf-token"] !== view(token).csrf_token
+    )
+      return error(403, "CSRF_INVALID");
+    const id = subjectPath[1];
+    if (!id && req.method === "GET") {
+      const active = parsedUrl.searchParams.get("active") ?? "all";
+      const list = subjects
+        .filter((c) => active === "all" || String(c.active) === active)
+        .sort((a, b) => a.code.localeCompare(b.code));
+      const offset = Number(parsedUrl.searchParams.get("offset") || 0),
+        limit = Number(parsedUrl.searchParams.get("limit") || 50);
+      return send(200, list.slice(offset, offset + limit));
+    }
+    if (!id && req.method === "POST") {
+      if (subjects.some((c) => c.code === body.code))
+        return error(409, "DUPLICATE_SUBJECT_CODE");
+      const room = {
+        id: randomUUID(),
+        code: body.code,
+        name: body.name || null,
+        active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      subjects.push(room);
+      return send(201, room);
+    }
+    const room = subjects.find((c) => c.id === id);
+    if (!room) return error(404, "SUBJECT_NOT_FOUND");
+    if (req.method === "GET") return send(200, room);
+    if (req.method === "PATCH") {
+      if (
+        body.code &&
+        subjects.some((c) => c.id !== id && c.code === body.code)
+      )
+        return error(409, "DUPLICATE_SUBJECT_CODE");
+      if (body.code !== undefined) room.code = body.code;
+      if (body.name !== undefined) room.name = body.name || null;
+      if (body.active !== undefined) room.active = body.active;
+      room.updated_at = new Date().toISOString();
+      return send(200, room);
+    }
+    if (req.method === "DELETE") {
+      if ([...classSessions.values()].some((s) => s.subject_id === id))
+        return error(409, "SUBJECT_IN_USE");
+      subjects = subjects.filter((c) => c.id !== id);
+      return send(204);
+    }
+    return error(405, "METHOD_NOT_ALLOWED");
+  }
   const roomPath = parsedUrl.pathname.match(
     /^\/api\/v1\/admin\/classrooms(?:\/([^/]+))?$/,
   );
@@ -488,6 +546,7 @@ createServer(async (req, res) => {
           attendance_date: localDate(),
           room: "A-OLD",
           subject,
+          class_role: number === 1 ? "teacher" : "assistant",
           started_at: `${localDate()}T${start}:00Z`,
           ended_at: `${localDate()}T${end}:00Z`,
           arrival_status: "confirmed",
