@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -15,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 export function ClassroomDetails({ initial }: { initial: Classroom }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const online = useOnline();
   const [room, setRoom] = useState(initial);
@@ -108,27 +111,27 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Classroom details</h2>
-          <Badge>{room.active ? "Active" : "Inactive"}</Badge>
+          <h2 className="text-lg font-semibold">{t("Classroom details")}</h2>
+          <Badge>{room.active ? t("Active") : t("Inactive")}</Badge>
         </div>
         {!online && (
           <p role="status" className="mt-4 text-sm">
-            You’re offline. Reconnect to save changes.
+            {t("You’re offline. Reconnect to save changes.")}
           </p>
         )}
         {notice && (
           <p role="status" className="mt-4 text-sm text-primary">
-            {notice}
+            {t(notice)}
           </p>
         )}
         {error && !activityOpen && !deleteOpen && (
           <p role="alert" className="mt-4 text-sm text-red-700">
-            {error}
+            {t(error)}
           </p>
         )}
         <form method="post" onSubmit={save} className="mt-6 grid gap-5">
           <label className="grid gap-2 text-sm">
-            Classroom code
+            {t("Classroom code")}
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -137,7 +140,7 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
             />
           </label>
           <label className="grid gap-2 text-sm">
-            Classroom name (optional)
+            {t("Classroom name (optional)")}
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -145,23 +148,27 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
             />
           </label>
           <p className="text-xs leading-5 text-muted-foreground">
-            Blank name clears the optional name. Code/name changes affect future
-            classes; recorded room codes stay as they were at class start.
+            {t(
+              "Blank name clears the optional name. Code/name changes affect future classes; recorded room codes stay as they were at class start.",
+            )}
           </p>
           <Button type="submit" disabled={busy || !online} className="w-fit">
-            {busy ? "Saving…" : "Save changes"}
+            {busy ? t("Saving…") : t("Save changes")}
           </Button>
         </form>
         <p className="mt-6 text-xs text-muted-foreground">
-          Last updated {schoolTimestamp(room.updated_at)}
+          {t("Last updated ")}
+          {schoolTimestamp(room.updated_at, locale)}
         </p>
       </Card>
       <Card>
-        <h2 className="text-lg font-semibold">Availability and history</h2>
+        <h2 className="text-lg font-semibold">
+          {t("Availability and history")}
+        </h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Active rooms are available to teachers. Deactivate a room to retire it
-          while keeping all class records. Only unused rooms can be permanently
-          deleted.
+          {t(
+            "Active rooms are available to teachers. Deactivate a room to retire it while keeping all class records. Only unused rooms can be permanently deleted.",
+          )}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Dialog.Root
@@ -175,21 +182,28 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
           >
             <Dialog.Trigger asChild>
               <Button variant="outline" disabled={!online || busy}>
-                {room.active ? "Deactivate classroom" : "Activate classroom"}
+                {room.active
+                  ? t("Deactivate classroom")
+                  : t("Activate classroom")}
               </Button>
             </Dialog.Trigger>
             <Modal
               title={
                 room.active
-                  ? "Deactivate this classroom?"
-                  : "Activate this classroom?"
+                  ? t("Deactivate this classroom?")
+                  : t("Activate this classroom?")
               }
-              description={`${room.code}: ${room.active ? "Teachers will no longer be able to choose this room for new classes." : "Teachers can choose this room for new classes."} Recorded classes are preserved.`}
+              description={t("{0}: {1} Recorded classes are preserved.", {
+                "0": room.code,
+                "1": room.active
+                  ? "Teachers will no longer be able to choose this room for new classes."
+                  : "Teachers can choose this room for new classes.",
+              })}
               busy={busy}
             >
               {error && (
                 <p role="alert" className="mt-4 text-sm text-red-700">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <div className="mt-6 flex gap-3">
@@ -197,11 +211,13 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
                   disabled={busy || !online}
                   onClick={() => void activity(!room.active)}
                 >
-                  {room.active ? "Confirm deactivation" : "Confirm activation"}
+                  {room.active
+                    ? t("Confirm deactivation")
+                    : t("Confirm activation")}
                 </Button>
                 <Dialog.Close asChild>
                   <Button variant="outline" disabled={busy}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 </Dialog.Close>
               </div>
@@ -219,17 +235,20 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
           >
             <Dialog.Trigger asChild>
               <Button variant="outline" disabled={!online || busy}>
-                Delete classroom
+                {t("Delete classroom")}
               </Button>
             </Dialog.Trigger>
             <Modal
-              title="Delete this classroom?"
-              description={`${room.code} will be permanently removed if it has never been used. Existing class records and room snapshots will never be removed.`}
+              title={t("Delete this classroom?")}
+              description={t(
+                "{0} will be permanently removed if it has never been used. Existing class records and room snapshots will never be removed.",
+                { "0": room.code },
+              )}
               busy={busy}
             >
               {error && (
                 <p role="alert" className="mt-4 text-sm text-red-700">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <div className="mt-6 flex flex-wrap gap-3">
@@ -239,17 +258,17 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
                     onClick={() => void activity(false)}
                   >
                     {room.active
-                      ? "Deactivate instead"
-                      : "Already inactive — keep this record"}
+                      ? t("Deactivate instead")
+                      : t("Already inactive — keep this record")}
                   </Button>
                 ) : (
                   <Button disabled={busy || !online} onClick={remove}>
-                    Permanently delete
+                    {t("Permanently delete")}
                   </Button>
                 )}
                 <Dialog.Close asChild>
                   <Button variant="outline" disabled={busy}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 </Dialog.Close>
               </div>
@@ -257,7 +276,7 @@ export function ClassroomDetails({ initial }: { initial: Classroom }) {
           </Dialog.Root>
         </div>
         <Button asChild variant="ghost" className="mt-5">
-          <Link href="/classrooms">Back to classrooms</Link>
+          <Link href="/classrooms">{t("Back to classrooms")}</Link>
         </Button>
       </Card>
     </div>

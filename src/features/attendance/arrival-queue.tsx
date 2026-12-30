@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -36,6 +38,7 @@ export function ArrivalQueue({
   status: ArrivalStatus;
   followToday: boolean;
 }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const names = useRef(
     new Map<string, TeacherName>(
@@ -126,7 +129,7 @@ export function ArrivalQueue({
         { mutation: true, body },
       );
       setNotice(
-        `Arrival ${updated.status} for ${decision.row.teacher?.full_name ?? "the selected teacher"} at ${schoolTimestamp(updated.confirmed_at ?? updated.rejected_at)}.`,
+        `Arrival ${updated.status} for ${decision.row.teacher?.full_name ?? "the selected teacher"} at ${schoolTimestamp(updated.confirmed_at ?? updated.rejected_at, locale)}.`,
       );
       setSelected(null);
       publishAttendanceChange();
@@ -147,9 +150,11 @@ export function ArrivalQueue({
   return (
     <>
       <PageHeading
-        eyebrow="Arrival approvals"
-        title="Arrivals"
-        description="Review arrival requests and verify each teacher is physically at school before confirming."
+        eyebrow={t("Arrival approvals")}
+        title={t("Arrivals")}
+        description={t(
+          "Review arrival requests and verify each teacher is physically at school before confirming.",
+        )}
         action={
           <Button
             variant="outline"
@@ -168,13 +173,14 @@ export function ArrivalQueue({
           role="status"
           className="mb-5 rounded-lg border border-border bg-accent-soft p-4 text-sm"
         >
-          {notice}
+          {t(notice)}
         </p>
       )}
       {!online && (
         <p role="status" className="mb-5 rounded-lg bg-muted p-4 text-sm">
-          You’re offline. Decisions are paused. Reconnect and refresh the queue
-          before continuing.
+          {t(
+            "You’re offline. Decisions are paused. Reconnect and refresh the queue before continuing.",
+          )}
         </p>
       )}
       {error && (
@@ -182,25 +188,31 @@ export function ArrivalQueue({
           role="alert"
           className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
-          {error} Showing the last loaded queue; decisions are paused until it
-          refreshes.
+          {t(error)}{" "}
+          {t(
+            " Showing the last loaded queue; decisions are paused until it refreshes.",
+          )}
         </p>
       )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <h2 className="font-semibold">
-          {status[0].toUpperCase() + status.slice(1)} arrivals · {data.length}
+          {status[0].toUpperCase() + status.slice(1)} {t(" arrivals · ")}
+          {data.length}
         </h2>
         <p className="text-xs text-muted-foreground">
-          Refreshes every 15 seconds while visible and online
+          {t("Refreshes every 15 seconds while visible and online")}
         </p>
       </div>
       {!data.length ? (
         <Card className="py-12 text-center">
-          <h3 className="text-lg font-semibold">No {status} arrivals</h3>
+          <h3 className="text-lg font-semibold">
+            {t("No ")}
+            {status} {t(" arrivals")}
+          </h3>
           <p className="mt-3 text-sm text-muted-foreground">
             {status === "pending"
-              ? "No arrival requests are waiting for approval on this date."
-              : "Choose another date or status to review other arrivals."}
+              ? t("No arrival requests are waiting for approval on this date.")
+              : t("Choose another date or status to review other arrivals.")}
           </p>
         </Card>
       ) : (
@@ -211,11 +223,12 @@ export function ArrivalQueue({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-lg font-semibold">
-                      {row.teacher?.full_name ?? "Teacher profile unavailable"}
+                      {row.teacher?.full_name ??
+                        t("Teacher profile unavailable")}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {row.teacher?.employee_code ??
-                        `Teacher ID: ${row.teacher_id}`}
+                        t("Teacher ID: {0}", { "0": row.teacher_id })}
                     </p>
                   </div>
                   <Badge>{row.status}</Badge>
@@ -223,24 +236,30 @@ export function ArrivalQueue({
                 <dl className="mt-5 grid gap-3 text-sm">
                   <div>
                     <dt className="text-xs text-muted-foreground">
-                      Arrival time ({publicConfig.schoolTimezone})
+                      {t("Arrival time (")}
+                      {publicConfig.schoolTimezone})
                     </dt>
-                    <dd className="mt-1">{schoolTimestamp(row.arrived_at)}</dd>
+                    <dd className="mt-1">
+                      {schoolTimestamp(row.arrived_at, locale)}
+                    </dd>
                   </div>
                   {row.status !== "pending" && (
                     <div>
                       <dt className="text-xs text-muted-foreground">
-                        Decision time
+                        {t("Decision time")}
                       </dt>
                       <dd className="mt-1">
-                        {schoolTimestamp(row.confirmed_at ?? row.rejected_at)}
+                        {schoolTimestamp(
+                          row.confirmed_at ?? row.rejected_at,
+                          locale,
+                        )}
                       </dd>
                     </div>
                   )}
                   {row.reject_reason && (
                     <div>
                       <dt className="text-xs text-muted-foreground">
-                        Rejection reason
+                        {t("Rejection reason")}
                       </dt>
                       <dd className="mt-1 whitespace-pre-wrap break-words">
                         {row.reject_reason}
@@ -250,15 +269,15 @@ export function ArrivalQueue({
                 </dl>
                 {!row.teacher && (
                   <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                    Couldn’t load this teacher’s profile. Refresh to retry.
-                    Confirmation is disabled until the teacher can be
-                    identified.
+                    {t(
+                      "Couldn’t load this teacher’s profile. Refresh to retry. Confirmation is disabled until the teacher can be identified.",
+                    )}
                   </p>
                 )}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Button asChild variant="ghost">
                     <Link prefetch={false} href={`/teachers/${row.teacher_id}`}>
-                      View teacher profile
+                      {t("View teacher profile")}
                     </Link>
                   </Button>
                   {row.status === "pending" && (
@@ -272,17 +291,21 @@ export function ArrivalQueue({
                           refreshing
                         }
                         onClick={() => open(row, "confirm")}
-                        aria-label={`Confirm arrival for ${row.teacher?.full_name ?? row.teacher_id}`}
+                        aria-label={t("Confirm arrival for {0}", {
+                          "0": row.teacher?.full_name ?? row.teacher_id,
+                        })}
                       >
-                        Confirm arrival
+                        {t("Confirm arrival")}
                       </Button>
                       <Button
                         variant="outline"
                         disabled={!online || !!error || saving || refreshing}
                         onClick={() => open(row, "reject")}
-                        aria-label={`Reject arrival for ${row.teacher?.full_name ?? row.teacher_id}`}
+                        aria-label={t("Reject arrival for {0}", {
+                          "0": row.teacher?.full_name ?? row.teacher_id,
+                        })}
                       >
-                        Reject arrival
+                        {t("Reject arrival")}
                       </Button>
                     </>
                   )}
@@ -307,15 +330,20 @@ export function ArrivalQueue({
             <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-card p-6 shadow-xl">
               <Dialog.Title className="pr-8 text-xl font-semibold">
                 {selected.decision === "confirm"
-                  ? "Confirm arrival"
-                  : "Reject arrival"}
+                  ? t("Confirm arrival")
+                  : t("Reject arrival")}
               </Dialog.Title>
               <Dialog.Description className="mt-3 text-sm leading-6 text-muted-foreground">
-                {selected.row.teacher?.full_name ?? selected.row.teacher_id} ·
-                Arrived {schoolTimestamp(selected.row.arrived_at)}.{" "}
+                {selected.row.teacher?.full_name ?? selected.row.teacher_id}{" "}
+                {t(" · Arrived ")}
+                {schoolTimestamp(selected.row.arrived_at, locale)}.{" "}
                 {selected.decision === "confirm"
-                  ? "Only confirm after verifying this teacher is physically at school."
-                  : "Give a clear reason. The teacher can submit another request later."}
+                  ? t(
+                      "Only confirm after verifying this teacher is physically at school.",
+                    )
+                  : t(
+                      "Give a clear reason. The teacher can submit another request later.",
+                    )}
               </Dialog.Description>
               <form
                 method="post"
@@ -334,11 +362,13 @@ export function ArrivalQueue({
                       disabled={saving}
                       className="mt-1 size-5 shrink-0 accent-primary"
                     />
-                    I have physically verified this teacher is at school.
+                    {t("I have physically verified this teacher is at school.")}
                   </label>
                 ) : (
                   <div className="grid gap-2 text-sm">
-                    <label htmlFor="rejection-reason">Rejection reason</label>
+                    <label htmlFor="rejection-reason">
+                      {t("Rejection reason")}
+                    </label>
                     <textarea
                       id="rejection-reason"
                       name="reason"
@@ -354,19 +384,20 @@ export function ArrivalQueue({
                       id="reason-hint"
                       className="text-xs text-muted-foreground"
                     >
-                      Required, 1–1000 characters.
+                      {t("Required, 1–1000 characters.")}
                     </span>
                   </div>
                 )}
                 {changed && (
                   <p role="status" className="text-sm text-muted-foreground">
-                    This arrival is no longer pending in the refreshed queue.
-                    Another administrator may have handled it.
+                    {t(
+                      "This arrival is no longer pending in the refreshed queue. Another administrator may have handled it.",
+                    )}
                   </p>
                 )}
                 {actionError && (
                   <p role="alert" className="text-sm text-red-700">
-                    {actionError}
+                    {t(actionError)}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-3">
@@ -381,14 +412,14 @@ export function ArrivalQueue({
                     }
                   >
                     {saving
-                      ? "Saving…"
+                      ? t("Saving…")
                       : selected.decision === "confirm"
-                        ? "Confirm verified arrival"
-                        : "Reject with reason"}
+                        ? t("Confirm verified arrival")
+                        : t("Reject with reason")}
                   </Button>
                   <Dialog.Close asChild>
                     <Button variant="outline" disabled={saving}>
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                   </Dialog.Close>
                 </div>
@@ -397,7 +428,7 @@ export function ArrivalQueue({
                 <Button
                   variant="ghost"
                   className="absolute top-3 right-3 px-2"
-                  aria-label="Close dialog"
+                  aria-label={t("Close dialog")}
                   disabled={saving}
                 >
                   <X size={20} />

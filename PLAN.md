@@ -480,6 +480,9 @@ Keep this file as the canonical frontend plan and the five companion contracts i
 
 ### Progress log
 
+- 2026-12-30 — Implemented Lao localization. Lint, typecheck, 35 unit tests and production build passed. All 32 browser scenarios passed, followed by 6 focused language/report scenarios after the final date/catalog refinements. Lao input values survive language switching and reload. Catalog placeholders and desktop/mobile layouts checked.
+
+
 | Date | Item | Result |
 |---|---|---|
 | 2026-11-10 | Frontend handoff drafted | Backend source reviewed; API, limitations, proposed stack, access boundaries and F0–F6 acceptance criteria documented. No frontend code installed or implemented. |
@@ -488,6 +491,9 @@ Keep this file as the canonical frontend plan and the five companion contracts i
 | 2026-11-14 | Backend M7.1 contract finalized | Updated frontend handoff with planned cookie/CSRF/Origin/expiry contract; no frontend code or backend auth implementation. |
 
 ### Change log
+
+- 2026-12-30 — Added English/Lao display preference and localized UI/date formatting.
+
 
 | Date | Change |
 |---|---|
@@ -670,3 +676,13 @@ Production migration/deployment and browser verification against the live backen
 - Fixed the 11 CI browser failures caused by remaining pre-base-path test URLs. Attendance/auth/classroom/recovery/teacher API checks now call `/admin/api/backend/v1/*`; foundation navigation starts at `/admin`, and its missing-page check stays within `/admin/*`. Old `/api/backend/*` requests were reaching Next.js 404 HTML, causing both wrong status assertions and HTML-to-JSON errors. Earlier focused report verification had not exercised these other suites.
 - Updated the subsequent production HTTPS fixture tests to use `/admin/login`, `/admin/api/health` and `/admin/api/backend/v1/*`. Browser origins and cookie scope remain origin/root-based as required. Validation, role isolation, Origin/CSRF and authorization expectations were preserved; no application or backend code was changed.
 - Verification: the full **31/31 browser suite passed in 3.8 minutes**, and both **2/2 production HTTPS/bundle checks passed** against the existing unchanged production build using synthetic local services and Brave/Chromium. Repository-wide formatting, lint, typecheck and diff checks passed. Owned test servers/proxies were cleaned up. Local Node is 26.13.1; remote Node-24 CI acceptance remains pending until the fixes are pushed. No live school records or deployment were changed.
+
+## 2026-12-30 Lao language support
+
+Status locally complete; deployment acceptance pending.
+
+- [x] 2026-12-30 — Added English/Lao switching, a shared preference cookie, translated interface messages and Lao typography. English remains the default.
+- [x] 2026-12-30 — Verified language persistence, core flows, preserved record values and both language layouts.
+- [ ] Verify the deployed portals on the shared production domain.
+
+Verification on 2026-12-30. Lint, typecheck, 35 unit tests and production build passed. All 32 browser scenarios passed, followed by 6 focused language/report scenarios after the final date/catalog refinements. Lao input values survive language switching and reload. Catalog placeholders and desktop/mobile layouts checked.

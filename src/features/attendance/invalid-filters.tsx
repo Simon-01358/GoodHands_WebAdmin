@@ -1,8 +1,9 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
-export function InvalidFilters({
+export async function InvalidFilters({
   title,
   message,
   path,
@@ -11,18 +12,19 @@ export function InvalidFilters({
   message: string;
   path: string;
 }) {
+  const { t } = await getI18n();
   const routePath = path.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <>
       <PageHeading
-        eyebrow="School administration"
-        title={title}
-        description="Review your filters and try again."
+        eyebrow={t("School administration")}
+        title={t(title)}
+        description={t("Review your filters and try again.")}
       />
       <Card>
-        <p role="alert">{message}</p>
+        <p role="alert">{t(message)}</p>
         <Button asChild className="mt-4">
-          <Link href={routePath}>Reset filters</Link>
+          <Link href={routePath}>{t("Reset filters")}</Link>
         </Button>
       </Card>
     </>

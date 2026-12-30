@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -23,6 +25,7 @@ export function Dashboard({
   date: string;
   followToday: boolean;
 }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [recoveryNotice, setRecoveryNotice] = useState("");
   const load = useCallback(
@@ -51,9 +54,11 @@ export function Dashboard({
   return (
     <>
       <PageHeading
-        eyebrow="Your school, at a glance"
-        title="School overview"
-        description="Live attendance for the selected school date, using the currently active teacher roster."
+        eyebrow={t("Your school, at a glance")}
+        title={t("School overview")}
+        description={t(
+          "Live attendance for the selected school date, using the currently active teacher roster.",
+        )}
         action={
           <Button
             variant="outline"
@@ -69,8 +74,9 @@ export function Dashboard({
       </Card>
       {!online && (
         <p role="status" className="mb-5 rounded-lg bg-muted p-4 text-sm">
-          You’re offline. Showing the last loaded attendance. Reconnect to
-          refresh.
+          {t(
+            "You’re offline. Showing the last loaded attendance. Reconnect to refresh.",
+          )}
         </p>
       )}
       {error && (
@@ -78,19 +84,21 @@ export function Dashboard({
           role="alert"
           className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
-          {error} The figures below may be out of date.
+          {t(error)} {t(" The figures below may be out of date.")}
         </p>
       )}
       <section className="mb-7 rounded-2xl bg-linear-to-br from-hero via-primary to-[#00769f] p-6 text-white sm:p-8">
         <p className="text-xs font-semibold tracking-[0.14em] text-hero-muted uppercase">
-          Good Hands Laos · {date}
+          {t("Good Hands Laos · ")}
+          {date}
         </p>
         <h2 className="mt-3 text-2xl font-semibold">
-          A clear view of your school day
+          {t("A clear view of your school day")}
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-6 text-hero-muted">
-          Review arrival requests, verify teachers are at school, and keep
-          teaching activity visible.
+          {t(
+            "Review arrival requests, verify teachers are at school, and keep teaching activity visible.",
+          )}
         </p>
         <Button
           asChild
@@ -98,7 +106,8 @@ export function Dashboard({
           className="mt-5 border-transparent text-primary"
         >
           <Link href={queue}>
-            Review pending arrivals <ArrowRight size={16} aria-hidden="true" />
+            {t("Review pending arrivals ")}
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </Button>
       </section>
@@ -116,7 +125,7 @@ export function Dashboard({
           <Card key={label}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-medium text-muted-foreground">
-                {label}
+                {t(label)}
               </h2>
               <Icon size={19} className="text-primary" aria-hidden="true" />
             </div>
@@ -132,13 +141,13 @@ export function Dashboard({
       {summary.stale > 0 && (
         <Card className="mb-6 border-amber-300 bg-amber-50">
           <h2 className="font-semibold text-amber-950">
-            {summary.stale} stale open{" "}
-            {summary.stale === 1 ? "class" : "classes"}
+            {summary.stale} {t(" stale open")}{" "}
+            {summary.stale === 1 ? t("class") : t("classes")}
           </h2>
           <p className="mt-2 text-sm text-amber-950">
-            These classes have been open for more than eight hours. They stay
-            open until explicitly closed; review the teacher’s records for
-            recovery.
+            {t(
+              "These classes have been open for more than eight hours. They stay open until explicitly closed; review the teacher’s records for recovery.",
+            )}
           </p>
         </Card>
       )}
@@ -152,7 +161,9 @@ export function Dashboard({
       )}
       {data.some((row) => row.open_session_id) && (
         <Card className="mb-6">
-          <h2 className="text-lg font-semibold">Open classes on this report</h2>
+          <h2 className="text-lg font-semibold">
+            {t("Open classes on this report")}
+          </h2>
           <ul className="mt-4 divide-y divide-border">
             {data
               .filter((row) => row.open_session_id)
@@ -164,8 +175,9 @@ export function Dashboard({
                   <div>
                     <p className="font-semibold">{row.full_name}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Recorded date {row.attendance_date} ·{" "}
-                      {row.stale_open ? "Stale" : "Open"}
+                      {t("Recorded date ")}
+                      {row.attendance_date} ·{" "}
+                      {row.stale_open ? t("Stale") : t("Open")}
                     </p>
                   </div>
                   <CloseClass
@@ -177,20 +189,23 @@ export function Dashboard({
               ))}
           </ul>
           <p className="mt-4 text-xs text-muted-foreground">
-            For inactive teachers or older classes, open the teacher profile and
-            choose Recover open class.
+            {t(
+              "For inactive teachers or older classes, open the teacher profile and choose Recover open class.",
+            )}
           </p>
         </Card>
       )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Attendance snapshot</h2>
+            <h2 className="text-lg font-semibold">
+              {t("Attendance snapshot")}
+            </h2>
             <Badge>{date}</Badge>
           </div>
           {!data.length ? (
             <p className="py-8 text-sm text-muted-foreground">
-              No active teachers to report. Register a teacher to begin.
+              {t("No active teachers to report. Register a teacher to begin.")}
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -207,14 +222,14 @@ export function Dashboard({
                       {row.full_name}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                      {row.employee_code} · Arrived{" "}
-                      {schoolTimestamp(row.arrived_at)}
+                      {row.employee_code} {t(" · Arrived")}{" "}
+                      {schoolTimestamp(row.arrived_at, locale)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge>{row.arrival_status ?? "No arrival"}</Badge>
+                    <Badge>{t(row.arrival_status ?? "No arrival")}</Badge>
                     <span className="text-xs text-muted-foreground">
-                      {row.total_room_minutes} min
+                      {row.total_room_minutes} {t(" min")}
                     </span>
                   </div>
                 </li>
@@ -222,16 +237,18 @@ export function Dashboard({
             </ul>
           )}
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            Showing up to six teachers. Reports use the roster active now,
-            including for past dates. Completed teaching minutes exclude open
-            classes.
+            {t(
+              "Showing up to six teachers. Reports use the roster active now, including for past dates. Completed teaching minutes exclude open classes.",
+            )}
           </p>
           <Button asChild variant="outline" className="mt-5">
-            <Link href={`/reports/daily?date=${date}`}>Daily report</Link>
+            <Link href={`/reports/daily?date=${date}`}>
+              {t("Daily report")}
+            </Link>
           </Button>
         </Card>
         <Card className="bg-accent-soft">
-          <h2 className="text-lg font-semibold">Selected-date totals</h2>
+          <h2 className="text-lg font-semibold">{t("Selected-date totals")}</h2>
           <dl className="mt-5 space-y-5">
             {[
               { label: "No arrival recorded", value: summary.noArrival },
@@ -242,17 +259,18 @@ export function Dashboard({
                 key={item.label}
                 className="flex items-start justify-between gap-4 text-sm"
               >
-                <dt className="text-muted-foreground">{item.label}</dt>
+                <dt className="text-muted-foreground">{t(item.label)}</dt>
                 <dd className="font-semibold">{item.value}</dd>
               </div>
             ))}
           </dl>
           <p className="mt-6 text-xs leading-5 text-muted-foreground">
-            Totals come from the school attendance report. The screen refreshes
-            every 15 seconds while visible and online.
+            {t(
+              "Totals come from the school attendance report. The screen refreshes every 15 seconds while visible and online.",
+            )}
           </p>
           <Button asChild variant="outline" className="mt-6 w-full">
-            <Link href="/teachers">Manage teachers</Link>
+            <Link href="/teachers">{t("Manage teachers")}</Link>
           </Button>
         </Card>
       </div>

@@ -146,6 +146,8 @@ export function subjectTotals(rows: ReportClass[]) {
     (a.subject ?? "").localeCompare(b.subject ?? ""),
   );
 }
-export function teachingTime(minutes: number) {
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+export function teachingTime(minutes: number, locale: "en" | "lo" = "en") {
+  return locale === "lo"
+    ? `${Math.floor(minutes / 60)} ຊົ່ວໂມງ ${minutes % 60} ນາທີ`
+    : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }

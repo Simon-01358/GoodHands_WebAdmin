@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
@@ -24,6 +26,7 @@ export function CloseClass({
   onRefresh?: () => void | Promise<unknown>;
   onResult?: (message: string) => void;
 }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const online = useOnline();
   const [open, setOpen] = useState(false);
@@ -55,7 +58,7 @@ export function CloseClass({
           "The class response did not match this teacher. Refresh the records.",
         );
       onResult?.(
-        `Closed class in ${session.room} (recorded room code) at ${schoolTimestamp(session.ended_at)}. Original start: ${schoolTimestamp(session.started_at)}.`,
+        `Closed class in ${session.room} (recorded room code) at ${schoolTimestamp(session.ended_at, locale)}. Original start: ${schoolTimestamp(session.started_at, locale)}.`,
       );
       setClosed(session);
       setOpen(false);
@@ -78,9 +81,10 @@ export function CloseClass({
   if (closed)
     return (
       <p role="status" className="mt-2 text-sm text-primary">
-        Closed class in {closed.room} (recorded room code) at{" "}
-        {schoolTimestamp(closed.ended_at)}. Original start:{" "}
-        {schoolTimestamp(closed.started_at)}.
+        {t("Closed class in ")}
+        {closed.room} {t(" (recorded room code) at")}{" "}
+        {schoolTimestamp(closed.ended_at, locale)}
+        {t(". Original start:")} {schoolTimestamp(closed.started_at, locale)}.
       </p>
     );
   if (!row.open_session_id) return null;
@@ -100,16 +104,20 @@ export function CloseClass({
     >
       <Dialog.Trigger asChild>
         <Button variant="outline" disabled={!online || busy}>
-          Close open class
+          {t("Close open class")}
         </Button>
       </Dialog.Trigger>
       <Modal
-        title="Close this open class?"
-        description={`${row.full_name} · recorded attendance date ${row.attendance_date}. The class will end at the server’s current time. This does not backdate the closure or reactivate the teacher.`}
+        title={t("Close this open class?")}
+        description={t(
+          "{0} · recorded attendance date {1}. The class will end at the server’s current time. This does not backdate the closure or reactivate the teacher.",
+          { "0": row.full_name, "1": row.attendance_date },
+        )}
         busy={busy}
       >
         <p className="mt-3 break-all text-xs text-muted-foreground">
-          Class ID: {row.open_session_id}
+          {t("Class ID: ")}
+          {row.open_session_id}
         </p>
         <form
           method="post"
@@ -123,7 +131,7 @@ export function CloseClass({
             htmlFor={`close-reason-${row.open_session_id}`}
             className="text-sm"
           >
-            Closure reason
+            {t("Closure reason")}
           </label>
           <textarea
             id={`close-reason-${row.open_session_id}`}
@@ -135,26 +143,27 @@ export function CloseClass({
             className="w-full rounded-lg border border-border bg-card px-3 py-2"
           />
           <p className="text-xs text-muted-foreground">
-            Required, 1–1000 characters. The reason and admin identity are
-            recorded by the backend.
+            {t(
+              "Required, 1–1000 characters. The reason and admin identity are recorded by the backend.",
+            )}
           </p>
           {error && (
             <p role="alert" className="text-sm text-red-700">
-              {error}
+              {t(error)}
             </p>
           )}
           {!online && (
             <p role="status" className="text-sm">
-              Reconnect before closing a class.
+              {t("Reconnect before closing a class.")}
             </p>
           )}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={busy || !online || blocked}>
-              {busy ? "Closing…" : "Confirm class closure"}
+              {busy ? t("Closing…") : t("Confirm class closure")}
             </Button>
             <Dialog.Close asChild>
               <Button variant="outline" disabled={busy}>
-                Cancel
+                {t("Cancel")}
               </Button>
             </Dialog.Close>
           </div>

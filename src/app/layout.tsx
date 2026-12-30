@@ -1,3 +1,5 @@
+import { getI18n } from "@/lib/i18n/server";
+import { I18nProvider, LanguageSwitcher } from "@/lib/i18n/provider";
 import type { Metadata } from "next";
 import "@/lib/server/env";
 import { publicConfig } from "@/lib/config";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { locale, t } = await getI18n();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        {children}
+        <I18nProvider initialLocale={locale}>
+          <LanguageSwitcher />
+          <a className="skip-link" href="#main-content">
+            {t("Skip to content")}
+          </a>
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

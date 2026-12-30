@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -21,6 +23,7 @@ export function DailyReport({
   date: string;
   followToday: boolean;
 }) {
+  const { t } = useI18n();
   const router = useRouter();
   const load = useCallback(
     (signal: AbortSignal) => {
@@ -46,16 +49,20 @@ export function DailyReport({
   return (
     <>
       <PageHeading
-        eyebrow="Attendance reports"
-        title="Daily attendance"
-        description="The currently active roster is shown, including for past dates. Inactive teachers remain available through teacher history."
+        eyebrow={t("Attendance reports")}
+        title={t("Daily attendance")}
+        description={t(
+          "The currently active roster is shown, including for past dates. Inactive teachers remain available through teacher history.",
+        )}
       />
       <Card className="mb-6">
         <DateControls date={date} path="/admin/reports/daily" />
         <p className="mt-4 text-sm text-muted-foreground">
-          Times use {publicConfig.schoolTimezone}. Completed minutes come from
-          Go and exclude ongoing class time. Class counts include open classes.
-          A dash means no recorded timestamp.
+          {t("Times use ")}
+          {publicConfig.schoolTimezone}
+          {t(
+            ". Completed minutes come from Go and exclude ongoing class time. Class counts include open classes. A dash means no recorded timestamp.",
+          )}
         </p>
         <Button
           className="mt-4"
@@ -63,21 +70,22 @@ export function DailyReport({
           disabled={!online || refreshing}
           onClick={() => void refresh()}
         >
-          {refreshing ? "Refreshing…" : "Refresh report"}
+          {refreshing ? t("Refreshing…") : t("Refresh report")}
         </Button>
       </Card>
       {!online && (
         <p role="status" className="mb-5">
-          You’re offline. Showing the last loaded report.
+          {t("You’re offline. Showing the last loaded report.")}
         </p>
       )}
       {error && (
         <p role="alert" className="mb-5 text-red-700">
-          {error} Showing the last loaded report; refresh to retry.
+          {t(error)} {t(" Showing the last loaded report; refresh to retry.")}
         </p>
       )}
       <p className="mb-4 text-sm text-muted-foreground">
-        {data.length} currently active teachers · {date}
+        {data.length} {t(" currently active teachers · ")}
+        {date}
       </p>
       <AttendanceRecords rows={data} />
     </>

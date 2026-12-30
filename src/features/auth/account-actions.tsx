@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +8,7 @@ import { passwordValid } from "@/lib/auth-contract";
 import { authRequest, authMessage, leaveSession } from "./browser-auth";
 
 export function AccountActions({ email }: { email: string }) {
+  const { t } = useI18n();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   async function change(event: FormEvent<HTMLFormElement>) {
@@ -45,16 +48,17 @@ export function AccountActions({ email }: { email: string }) {
   return (
     <>
       <p className="text-sm">
-        Signed in as <strong>{email}</strong>
+        {t("Signed in as ")}
+        <strong>{email}</strong>
       </p>
       <form
         method="post"
         onSubmit={change}
         className="mt-6 grid max-w-lg gap-4"
       >
-        <h3 className="font-semibold">Change password</h3>
+        <h3 className="font-semibold">{t("Change password")}</h3>
         <label className="grid gap-2 text-sm">
-          Current password
+          {t("Current password")}
           <Input
             name="current_password"
             type="password"
@@ -64,7 +68,7 @@ export function AccountActions({ email }: { email: string }) {
           />
         </label>
         <label className="grid gap-2 text-sm">
-          New password
+          {t("New password")}
           <Input
             name="new_password"
             type="password"
@@ -74,7 +78,7 @@ export function AccountActions({ email }: { email: string }) {
           />
         </label>
         <label className="grid gap-2 text-sm">
-          Confirm new password
+          {t("Confirm new password")}
           <Input
             name="confirm_password"
             type="password"
@@ -84,16 +88,17 @@ export function AccountActions({ email }: { email: string }) {
           />
         </label>
         <p className="text-xs text-muted-foreground">
-          Use 15–128 characters, at most 512 bytes, without control characters.
-          Spaces are preserved. Changing your password signs out all sessions.
+          {t(
+            "Use 15–128 characters, at most 512 bytes, without control characters. Spaces are preserved. Changing your password signs out all sessions.",
+          )}
         </p>
         {message && (
           <p role="alert" className="text-sm text-red-700">
-            {message}
+            {t(message)}
           </p>
         )}
         <Button type="submit" disabled={busy} className="w-fit">
-          {busy ? "Changing password…" : "Change password"}
+          {busy ? t("Changing password…") : t("Change password")}
         </Button>
       </form>
     </>

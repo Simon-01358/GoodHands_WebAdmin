@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/server/goodhands-client";
@@ -23,6 +24,7 @@ export default async function Page({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   const { id } = await params;
   if (!uuidPattern.test(id)) notFound();
@@ -48,7 +50,7 @@ export default async function Page({
     if (!(e instanceof AuthError)) throw e;
     return (
       <InvalidFilters
-        title="Attendance history"
+        title={t("Attendance history")}
         message={e.message}
         path={`/admin/teachers/${id}/history`}
       />
@@ -58,9 +60,16 @@ export default async function Page({
   return (
     <>
       <PageHeading
-        eyebrow="Teacher attendance history"
-        title="Attendance history"
-        description={`${teacher.full_name} · ${teacher.employee_code} · ${teacher.active ? "Active" : "Inactive"}. Review recorded attendance days and backend teaching totals.`}
+        eyebrow={t("Teacher attendance history")}
+        title={t("Attendance history")}
+        description={t(
+          "{0} · {1} · {2}. Review recorded attendance days and backend teaching totals.",
+          {
+            "0": teacher.full_name,
+            "1": teacher.employee_code,
+            "2": teacher.active ? "Active" : "Inactive",
+          },
+        )}
         action={
           <Button asChild variant="outline">
             <Link href={`/teachers/${id}`}>Back to teacher</Link>

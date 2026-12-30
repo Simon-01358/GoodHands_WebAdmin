@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,6 +22,7 @@ export function TeacherRecovery({
   initial: DailyAttendance[];
   query: ReturnType<typeof historyQuery>;
 }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [notice, setNotice] = useState("");
   const serialized = new URLSearchParams({
@@ -64,15 +67,15 @@ export function TeacherRecovery({
           className="flex flex-wrap items-end gap-3"
         >
           <label className="grid gap-2 text-sm">
-            From
+            {t("From")}
             <Input name="from" type="date" defaultValue={query.from} required />
           </label>
           <label className="grid gap-2 text-sm">
-            To
+            {t("To")}
             <Input name="to" type="date" defaultValue={query.to} required />
           </label>
           <label className="grid gap-2 text-sm">
-            Rows per page
+            {t("Rows per page")}
             <select
               name="limit"
               defaultValue={query.limit}
@@ -88,30 +91,30 @@ export function TeacherRecovery({
             </select>
           </label>
           <Button type="submit" variant="outline">
-            Find recorded classes
+            {t("Find recorded classes")}
           </Button>
           <Button
             variant="ghost"
             disabled={!online || refreshing}
             onClick={() => void refresh()}
           >
-            {refreshing ? "Refreshing…" : "Refresh records"}
+            {refreshing ? t("Refreshing…") : t("Refresh records")}
           </Button>
         </form>
         <p className="mt-4 text-xs leading-5 text-muted-foreground">
-          Select up to 366 days. Only days with recorded arrivals appear;
-          missing dates do not prove absence. Inactive teachers’ history remains
-          available.
+          {t(
+            "Select up to 366 days. Only days with recorded arrivals appear; missing dates do not prove absence. Inactive teachers’ history remains available.",
+          )}
         </p>
       </Card>
       {!online && (
         <p role="status" className="mb-5">
-          You’re offline. Class closure is paused.
+          {t("You’re offline. Class closure is paused.")}
         </p>
       )}
       {error && (
         <p role="alert" className="mb-5 text-sm text-red-700">
-          {error} Refresh records before retrying a closure.
+          {t(error)} {t(" Refresh records before retrying a closure.")}
         </p>
       )}
       {notice && (
@@ -119,11 +122,13 @@ export function TeacherRecovery({
           role="status"
           className="mb-5 rounded-lg border border-border bg-accent-soft p-4 text-sm"
         >
-          {notice}
+          {t(notice)}
         </p>
       )}
       <Card>
-        <h2 className="text-lg font-semibold">Open classes in these records</h2>
+        <h2 className="text-lg font-semibold">
+          {t("Open classes in these records")}
+        </h2>
         {open.length ? (
           <ul className="mt-5 space-y-4">
             {open.map((row) => (
@@ -133,10 +138,11 @@ export function TeacherRecovery({
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="font-semibold">
-                    Attendance date {row.attendance_date}
+                    {t("Attendance date ")}
+                    {row.attendance_date}
                   </p>
                   <Badge>
-                    {row.stale_open ? "Stale open class" : "Open class"}
+                    {row.stale_open ? t("Stale open class") : t("Open class")}
                   </Badge>
                 </div>
                 {!error && (
@@ -151,33 +157,37 @@ export function TeacherRecovery({
           </ul>
         ) : (
           <p className="mt-4 text-sm text-muted-foreground">
-            No open classes were found on this page of recorded days. Check
-            another date range or page if the class started earlier.
+            {t(
+              "No open classes were found on this page of recorded days. Check another date range or page if the class started earlier.",
+            )}
           </p>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <p className="text-xs text-muted-foreground">
-            {data.length} recorded days on this page.
+            {data.length} {t(" recorded days on this page.")}
           </p>
-          <nav aria-label="Recovery history pagination" className="flex gap-2">
+          <nav
+            aria-label={t("Recovery history pagination")}
+            className="flex gap-2"
+          >
             {query.offset > 0 ? (
               <Button asChild variant="outline">
                 <Link href={page(Math.max(0, query.offset - query.limit))}>
-                  Previous
+                  {t("Previous")}
                 </Link>
               </Button>
             ) : (
               <Button disabled variant="outline">
-                Previous
+                {t("Previous")}
               </Button>
             )}
             {data.length === query.limit ? (
               <Button asChild variant="outline">
-                <Link href={page(query.offset + query.limit)}>Next</Link>
+                <Link href={page(query.offset + query.limit)}>{t("Next")}</Link>
               </Button>
             ) : (
               <Button disabled variant="outline">
-                Next
+                {t("Next")}
               </Button>
             )}
           </nav>

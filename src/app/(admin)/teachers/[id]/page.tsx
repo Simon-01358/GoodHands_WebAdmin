@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readTeachers } from "@/lib/server/teachers";
@@ -16,6 +17,7 @@ export default async function TeacherDetail({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   const { id } = await params;
   if (!uuidPattern.test(id)) notFound();
@@ -30,9 +32,9 @@ export default async function TeacherDetail({
   return (
     <>
       <PageHeading
-        eyebrow="Teacher registry"
+        eyebrow={t("Teacher registry")}
         title={teacher.full_name}
-        description={`Employee code · ${teacher.employee_code}`}
+        description={t("Employee code · {0}", { "0": teacher.employee_code })}
         action={
           <Button asChild variant="outline">
             <Link href="/teachers">Back to teachers</Link>
@@ -44,21 +46,22 @@ export default async function TeacherDetail({
           role="status"
           className="mb-6 rounded-lg border border-border bg-accent-soft p-4 text-sm"
         >
-          Teacher profile saved. You can set up login below or return to the
-          registry.
+          {t(
+            "Teacher profile saved. You can set up login below or return to the registry.",
+          )}
         </p>
       )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
-          <h2 className="text-lg font-semibold">Profile details</h2>
+          <h2 className="text-lg font-semibold">{t("Profile details")}</h2>
           <Button asChild variant="outline" className="mt-5">
             <Link href={`/teachers/${teacher.id}/recovery`}>
-              Recover open class
+              {t("Recover open class")}
             </Link>
           </Button>
           <Button asChild variant="outline" className="mt-5 ml-2">
             <Link href={`/teachers/${teacher.id}/history`}>
-              Attendance history
+              {t("Attendance history")}
             </Link>
           </Button>
           <dl className="mt-4 divide-y divide-border">
@@ -74,14 +77,15 @@ export default async function TeacherDetail({
                 className="grid gap-1 py-4 text-sm sm:grid-cols-2"
                 key={f.label}
               >
-                <dt className="text-muted-foreground">{f.label}</dt>
-                <dd className="break-words">{f.value ?? "Not provided"}</dd>
+                <dt className="text-muted-foreground">{t(f.label)}</dt>
+                <dd className="break-words">{f.value ?? t("Not provided")}</dd>
               </div>
             ))}
           </dl>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            Profile editing and teacher deletion are not available in this
-            release. Activity changes preserve attendance history.
+            {t(
+              "Profile editing and teacher deletion are not available in this release. Activity changes preserve attendance history.",
+            )}
           </p>
         </Card>
         <TeacherControls key={teacher.id} initialTeacher={teacher} />

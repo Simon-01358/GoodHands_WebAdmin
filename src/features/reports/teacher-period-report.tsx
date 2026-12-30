@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { useEffect, useRef, useState } from "react";
 import { browserBusiness } from "@/lib/browser-business";
@@ -22,6 +23,7 @@ export function TeacherPeriodReport({
   from: string;
   to: string;
 }) {
+  const { t } = useI18n();
   const [report, setReport] = useState<ClassReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -79,47 +81,53 @@ export function TeacherPeriodReport({
   const amount = summary ? estimatePay(summary.minutes, rate) : null;
   return (
     <Card className="mt-6">
-      <h2 className="text-xl font-semibold">Teacher period summary</h2>
+      <h2 className="text-xl font-semibold">{t("Teacher period summary")}</h2>
       <p className="mt-2 text-sm">
         {name} · {code}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
-        {from} to {to}, inclusive
+        {from} {t(" to ")}
+        {to}
+        {t(", inclusive")}
       </p>
       <p className="mt-3 text-sm text-muted-foreground">
-        Load every class in the selected range to review teaching time for
-        hourly pay. Pagination above does not limit this summary.
+        {t(
+          "Load every class in the selected range to review teaching time for hourly pay. Pagination above does not limit this summary.",
+        )}
       </p>
       <Button className="mt-4" disabled={busy} onClick={() => void load()}>
         {busy
-          ? "Loading full period…"
+          ? t("Loading full period…")
           : summary
-            ? "Reload period summary"
-            : "Load period summary"}
+            ? t("Reload period summary")
+            : t("Load period summary")}
       </Button>
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
       {summary && report && (
         <div className="mt-5" aria-live="polite">
           <ClassBreakdown report={report} />
           <h3 className="mt-6 mb-4 text-lg font-semibold">
-            Period totals for hourly pay
+            {t("Period totals for hourly pay")}
           </h3>
           <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               [
                 "Completed teaching time",
-                `${summary.hours} h ${summary.remainder} min`,
+                t("{0} h {1} min", {
+                  "0": summary.hours,
+                  "1": summary.remainder,
+                }),
               ],
               ["Completed teaching hours (decimal)", summary.decimalHours],
               ["Classes recorded (includes open)", String(summary.classes)],
               ["Recorded attendance days", String(summary.days)],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg border border-border p-4">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dt className="text-sm text-muted-foreground">{t(label)}</dt>
                 <dd className="mt-2 text-xl font-semibold break-words">
                   {value}
                 </dd>
@@ -127,26 +135,30 @@ export function TeacherPeriodReport({
             ))}
           </dl>
           <p className="mt-4 text-sm">
-            {summary.minutes} completed minutes. Hourly pay calculation:{" "}
-            {summary.minutes} ÷ 60 × hourly rate. Use minutes for the
-            calculation; decimal hours are rounded for display.
+            {summary.minutes} {t(" completed minutes. Hourly pay calculation:")}{" "}
+            {summary.minutes}{" "}
+            {t(
+              " ÷ 60 × hourly rate. Use minutes for the calculation; decimal hours are rounded for display.",
+            )}
           </p>
           <fieldset className="mt-5 rounded-lg border border-border p-4">
-            <legend className="px-2 font-semibold">Hourly pay estimate</legend>
+            <legend className="px-2 font-semibold">
+              {t("Hourly pay estimate")}
+            </legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-sm">
-                Hourly rate
+                {t("Hourly rate")}
                 <Input
                   value={rate}
                   onChange={(event) => setRate(event.target.value)}
                   inputMode="decimal"
                   maxLength={12}
-                  placeholder="For example, 50000"
+                  placeholder={t("For example, 50000")}
                   aria-invalid={rate !== "" && amount === null}
                 />
               </label>
               <label className="grid gap-2 text-sm">
-                Currency or unit
+                {t("Currency or unit")}
                 <Input
                   value={currency}
                   onChange={(event) => setCurrency(event.target.value)}
@@ -156,35 +168,39 @@ export function TeacherPeriodReport({
             </div>
             {rate !== "" && amount === null && (
               <p className="mt-3 text-sm text-red-700">
-                Enter a nonnegative rate with up to 9 digits and 2 decimal
-                places, using a dot and no commas.
+                {t(
+                  "Enter a nonnegative rate with up to 9 digits and 2 decimal places, using a dot and no commas.",
+                )}
               </p>
             )}
             <p className="mt-4 font-semibold" aria-live="polite">
-              Estimated teaching pay:{" "}
+              {t("Estimated teaching pay:")}{" "}
               {amount !== null && currency.trim()
                 ? `${amount} ${currency.trim()}`
-                : "Enter a rate and currency"}
+                : t("Enter a rate and currency")}
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Rate is entered for this report only and is not saved. The
-              estimate uses completed minutes and rounds the final amount to 2
-              decimal places. Confirm the school’s payment rules and rounding
-              before paying.
+              {t(
+                "Rate is entered for this report only and is not saved. The estimate uses completed minutes and rounds the final amount to 2 decimal places. Confirm the school’s payment rules and rounding before paying.",
+              )}
             </p>
           </fieldset>
           {summary.open > 0 && (
             <p className="mt-3 text-sm font-medium text-red-700" role="status">
-              Review required: {summary.open} open{" "}
-              {summary.open === 1 ? "class" : "classes"} in this period. Their
-              ongoing time contributes zero completed minutes.
+              {t("Review required: ")}
+              {summary.open} {t(" open")}{" "}
+              {summary.open === 1 ? t("class") : t("classes")}{" "}
+              {t(
+                " in this period. Their ongoing time contributes zero completed minutes.",
+              )}
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Snapshot loaded at {loadedAt}. Reload before calculating pay.
-            Completed minutes use the backend’s confirmed-day totals. Missing
-            dates do not prove absence. This is a teaching-time summary; the
-            school’s hourly rates and payment rules determine pay.
+            {t("Snapshot loaded at ")}
+            {loadedAt}
+            {t(
+              ". Reload before calculating pay. Completed minutes use the backend’s confirmed-day totals. Missing dates do not prove absence. This is a teaching-time summary; the school’s hourly rates and payment rules determine pay.",
+            )}
           </p>
         </div>
       )}

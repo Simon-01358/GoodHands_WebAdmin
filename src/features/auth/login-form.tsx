@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -9,6 +11,7 @@ import { Input } from "@/components/ui/input";
 const subscribe = () => () => {};
 
 export function LoginForm() {
+  const { t } = useI18n();
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -44,7 +47,7 @@ export function LoginForm() {
         <div className="mb-8 flex justify-center">
           <Image
             src="/admin/branding/good-hands-laos.jpg"
-            alt="Good Hands Laos"
+            alt={t("Good Hands Laos")}
             width={342}
             height={331}
             className="h-auto w-36"
@@ -52,36 +55,38 @@ export function LoginForm() {
           />
         </div>
         <p className="text-center text-xs font-bold tracking-[0.16em] text-primary uppercase">
-          Admin portal
+          {t("Admin portal")}
         </p>
         <h1 className="mt-2 text-center text-2xl font-semibold">
-          Sign in to your account
+          {t("Sign in to your account")}
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Use the email and password provided by your administrator.
+          {t("Use the email and password provided by your administrator.")}
         </p>
         {reason === "password-changed" && (
           <p role="status" className="mt-4 text-sm text-primary">
-            Password changed. Sign in with your new password.
+            {t("Password changed. Sign in with your new password.")}
           </p>
         )}
         {reason === "expired" && (
           <p role="status" className="mt-4 text-sm text-muted-foreground">
-            Please sign in to continue.
+            {t("Please sign in to continue.")}
           </p>
         )}
         {reason === "signed-out" && (
           <p role="status" className="mt-4 text-sm text-primary">
-            You have signed out.
+            {t("You have signed out.")}
           </p>
         )}
         <noscript>
-          <p className="mt-4 text-sm">Enable JavaScript to sign in securely.</p>
+          <p className="mt-4 text-sm">
+            {t("Enable JavaScript to sign in securely.")}
+          </p>
         </noscript>
         <form method="post" onSubmit={submit} className="mt-8 space-y-5">
           <div>
             <label htmlFor="email" className="mb-2 block text-sm font-medium">
-              Email
+              {t("Email")}
             </label>
             <Input
               id="email"
@@ -98,7 +103,7 @@ export function LoginForm() {
               htmlFor="password"
               className="mb-2 block text-sm font-medium"
             >
-              Password
+              {t("Password")}
             </label>
             <Input
               id="password"
@@ -112,15 +117,15 @@ export function LoginForm() {
           </div>
           {error && (
             <p role="alert" className="text-sm text-red-700">
-              {error}
+              {t(error)}
             </p>
           )}
           <Button type="submit" disabled={busy || !hydrated} className="w-full">
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? t("Signing in…") : t("Sign in")}
           </Button>
         </form>
         <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
-          Forgot your password? Contact your school administrator.
+          {t("Forgot your password? Contact your school administrator.")}
         </p>
       </section>
     </main>

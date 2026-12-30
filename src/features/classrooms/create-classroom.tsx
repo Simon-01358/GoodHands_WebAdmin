@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -10,6 +12,7 @@ import { useOnline } from "@/features/attendance/use-live-attendance";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 export function CreateClassroom() {
+  const { t } = useI18n();
   const router = useRouter();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
@@ -46,14 +49,16 @@ export function CreateClassroom() {
   }
   return (
     <form method="post" onSubmit={submit} className="grid max-w-xl gap-5">
-      {!online && <p role="status">You’re offline. Reconnect to save.</p>}
+      {!online && (
+        <p role="status">{t("You’re offline. Reconnect to save.")}</p>
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
       <label className="grid gap-2 text-sm">
-        Classroom code
+        {t("Classroom code")}
         <Input
           name="code"
           required
@@ -62,10 +67,10 @@ export function CreateClassroom() {
         />
       </label>
       <p className="text-xs text-muted-foreground">
-        Unique code, 1–32 letters, digits, dots, underscores or hyphens.
+        {t("Unique code, 1–32 letters, digits, dots, underscores or hyphens.")}
       </p>
       <label className="grid gap-2 text-sm">
-        Classroom name (optional)
+        {t("Classroom name (optional)")}
         <Input
           name="name"
           disabled={busy}
@@ -73,14 +78,14 @@ export function CreateClassroom() {
         />
       </label>
       <p className="text-xs text-muted-foreground">
-        Up to 100 characters. New classrooms start active.
+        {t("Up to 100 characters. New classrooms start active.")}
       </p>
       <div className="mt-2 flex gap-3">
         <Button type="submit" disabled={busy || !online}>
-          {busy ? "Creating…" : "Save classroom"}
+          {busy ? t("Creating…") : t("Save classroom")}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/classrooms">Cancel</Link>
+          <Link href="/classrooms">{t("Cancel")}</Link>
         </Button>
       </div>
     </form>

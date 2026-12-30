@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { browserBusiness } from "@/lib/browser-business";
@@ -8,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Subject } from "./contract";
 export function SubjectManager({ items }: { items: Subject[] }) {
+  const { t } = useI18n();
   const router = useRouter(),
     online = useOnline();
   const [busy, setBusy] = useState(false),
@@ -46,18 +49,20 @@ export function SubjectManager({ items }: { items: Subject[] }) {
     <div className="grid gap-6">
       {error && (
         <p role="alert" className="text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
       {!online && (
-        <p role="status">You’re offline. Reconnect to manage subjects.</p>
+        <p role="status">
+          {t("You’re offline. Reconnect to manage subjects.")}
+        </p>
       )}
       <form
         onSubmit={create}
         className="grid max-w-2xl gap-4 rounded-xl border border-border p-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
       >
         <label className="grid gap-2 text-sm">
-          Code
+          {t("Code")}
           <Input
             name="code"
             required
@@ -66,7 +71,7 @@ export function SubjectManager({ items }: { items: Subject[] }) {
           />
         </label>
         <label className="grid gap-2 text-sm">
-          Subject name
+          {t("Subject name")}
           <Input
             name="name"
             required
@@ -75,7 +80,7 @@ export function SubjectManager({ items }: { items: Subject[] }) {
           />
         </label>
         <Button type="submit" disabled={busy || !online}>
-          Add subject
+          {t("Add subject")}
         </Button>
       </form>
       {items.length ? (
@@ -83,10 +88,10 @@ export function SubjectManager({ items }: { items: Subject[] }) {
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="p-3">Code</th>
-                <th className="p-3">Name</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Actions</th>
+                <th className="p-3">{t("Code")}</th>
+                <th className="p-3">{t("Name")}</th>
+                <th className="p-3">{t("Status")}</th>
+                <th className="p-3">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +107,7 @@ export function SubjectManager({ items }: { items: Subject[] }) {
           </table>
         </div>
       ) : (
-        <p>No subjects yet. Add a subject above.</p>
+        <p>{t("No subjects yet. Add a subject above.")}</p>
       )}
     </div>
   );
@@ -116,13 +121,14 @@ function SubjectRow({
   busy: boolean;
   run: (f: () => Promise<unknown>) => Promise<boolean>;
 }) {
+  const { t } = useI18n();
   const [code, setCode] = useState(s.code),
     [name, setName] = useState(s.name);
   return (
     <tr className="border-b border-border">
       <td className="p-3">
         <Input
-          aria-label={`${s.code} code`}
+          aria-label={t("{0} code", { "0": s.code })}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           disabled={busy}
@@ -130,13 +136,13 @@ function SubjectRow({
       </td>
       <td className="p-3">
         <Input
-          aria-label={`${s.code} name`}
+          aria-label={t("{0} name", { "0": s.code })}
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={busy}
         />
       </td>
-      <td className="p-3">{s.active ? "Active" : "Inactive"}</td>
+      <td className="p-3">{s.active ? t("Active") : t("Inactive")}</td>
       <td className="flex flex-wrap gap-2 p-3">
         <Button
           className="min-h-9 px-3"
@@ -151,7 +157,7 @@ function SubjectRow({
             )
           }
         >
-          Save
+          {t("Save")}
         </Button>
         <Button
           className="min-h-9 px-3"
@@ -166,7 +172,7 @@ function SubjectRow({
             )
           }
         >
-          {s.active ? "Deactivate" : "Activate"}
+          {s.active ? t("Deactivate") : t("Activate")}
         </Button>
         <Button
           className="min-h-9 border border-red-700 px-3 text-red-700"
@@ -175,7 +181,9 @@ function SubjectRow({
           onClick={() => {
             if (
               confirm(
-                `Delete ${s.code}? Referenced subjects cannot be deleted.`,
+                t("Delete {0}? Referenced subjects cannot be deleted.", {
+                  0: s.code,
+                }),
               )
             )
               void run(() =>
@@ -183,7 +191,7 @@ function SubjectRow({
               );
           }}
         >
-          Delete
+          {t("Delete")}
         </Button>
       </td>
     </tr>

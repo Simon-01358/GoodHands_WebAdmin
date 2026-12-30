@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -27,6 +29,7 @@ const fields = [
   { key: "phone", label: "Phone", type: "tel" },
 ];
 export function TeacherForm() {
+  const { t } = useI18n();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -62,23 +65,24 @@ export function TeacherForm() {
   return (
     <form method="post" onSubmit={submit} className="max-w-3xl">
       <p className="mb-6 text-sm text-muted-foreground">
-        Employee code and first name are required. All other fields are
-        optional.
+        {t(
+          "Employee code and first name are required. All other fields are optional.",
+        )}
       </p>
       {error && (
         <div
           role="alert"
           className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
-          {error}
+          {t(error)}
         </div>
       )}
       <div className="grid gap-6 sm:grid-cols-2">
         {fields.map((f) => (
           <div key={f.key}>
             <label htmlFor={f.key} className="mb-2 block text-sm font-medium">
-              {f.label}
-              {f.required ? " *" : " (optional)"}
+              {t(f.label)}
+              {f.required ? " *" : t(" (optional)")}
             </label>
             <Input
               id={f.key}
@@ -94,7 +98,7 @@ export function TeacherForm() {
                 id={`${f.key}-hint`}
                 className="mt-2 text-xs leading-5 text-muted-foreground"
               >
-                {f.hint}
+                {t(f.hint)}
               </p>
             )}
           </div>
@@ -102,10 +106,10 @@ export function TeacherForm() {
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
         <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save teacher profile"}
+          {busy ? t("Saving…") : t("Save teacher profile")}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/teachers">Cancel</Link>
+          <Link href="/teachers">{t("Cancel")}</Link>
         </Button>
       </div>
     </form>

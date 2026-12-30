@@ -28,3 +28,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+Language support requested 2026-12-30. English and Lao are supported interface languages. Use the i18n translator for UI copy, keep stored names and API enum values intact, and preserve the shared goodhands_language preference cookie.

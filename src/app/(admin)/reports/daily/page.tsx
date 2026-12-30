@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { requireAdmin } from "@/lib/server/goodhands-client";
 import { readDaily } from "@/lib/server/attendance";
 import { AuthError } from "@/lib/auth-contract";
@@ -14,6 +15,7 @@ export default async function DailyAttendancePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   let query: ReturnType<typeof attendanceQuery>;
   try {
@@ -22,7 +24,7 @@ export default async function DailyAttendancePage({
     if (!(e instanceof AuthError)) throw e;
     return (
       <InvalidFilters
-        title="Daily attendance"
+        title={t("Daily attendance")}
         message={e.message}
         path="/admin/reports/daily"
       />

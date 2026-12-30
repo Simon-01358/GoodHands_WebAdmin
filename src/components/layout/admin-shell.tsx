@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import Link from "next/link";
 import { SignOut } from "@/features/auth/sign-out";
@@ -32,6 +33,7 @@ const navigation = [
 ];
 
 function Brand() {
+  const { t } = useI18n();
   return (
     <Link
       href="/"
@@ -39,7 +41,7 @@ function Brand() {
     >
       <Image
         src="/admin/branding/good-hands-laos.jpg"
-        alt="Good Hands Laos"
+        alt={t("Good Hands Laos")}
         width={342}
         height={331}
         loading="eager"
@@ -47,7 +49,7 @@ function Brand() {
         className="h-auto w-[132px] sm:w-[148px]"
       />
       <span className="text-center text-[10px] font-semibold tracking-[0.17em] text-muted-foreground uppercase">
-        School administration
+        {t("School administration")}
       </span>
       <span
         className="flex h-1 w-20 overflow-hidden rounded-full"
@@ -64,11 +66,12 @@ function Brand() {
 }
 
 function Navigation({ mobile = false }: { mobile?: boolean }) {
+  const { t } = useI18n();
   const pathname = usePathname();
   const routePath = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <nav
-      aria-label={mobile ? "Mobile navigation" : "Main navigation"}
+      aria-label={mobile ? t("Mobile navigation") : t("Main navigation")}
       className="shrink-0 space-y-1.5"
     >
       {navigation.map(({ href, label, icon: Icon }) => {
@@ -86,7 +89,7 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
             )}
           >
             <Icon size={19} aria-hidden="true" />
-            {label}
+            {t(label)}
             {active && (
               <span
                 className="ml-auto size-1.5 rounded-full bg-primary"
@@ -114,6 +117,7 @@ export function AdminShell({
   children: React.ReactNode;
   adminEmail: string;
 }) {
+  const { t } = useI18n();
   const pathname = usePathname();
   const routePath = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
   const current = navigation.find(({ href }) =>
@@ -124,11 +128,11 @@ export function AdminShell({
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-border bg-card px-5 py-7 lg:flex">
         <Brand />
         <p className="mt-8 mb-3 px-3 text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-          Workspace
+          {t("Workspace")}
         </p>
         <Navigation />
         <p className="mt-auto shrink-0 px-2 pt-6 text-xs text-muted-foreground">
-          Good Hands Laos · Admin portal
+          {t("Good Hands Laos · Admin portal")}
         </p>
       </aside>
       <div className="min-w-0">
@@ -139,7 +143,7 @@ export function AdminShell({
                 <Button
                   variant="ghost"
                   className="px-3 lg:hidden"
-                  aria-label="Open navigation"
+                  aria-label={t("Open navigation")}
                 >
                   <Menu size={22} />
                 </Button>
@@ -148,10 +152,10 @@ export function AdminShell({
                 <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35" />
                 <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[min(88vw,320px)] overflow-y-auto bg-card p-6 shadow-xl">
                   <Dialog.Title className="sr-only">
-                    Admin navigation
+                    {t("Admin navigation")}
                   </Dialog.Title>
                   <Dialog.Description className="sr-only">
-                    Choose a section of the school admin portal.
+                    {t("Choose a section of the school admin portal.")}
                   </Dialog.Description>
                   <div className="mb-7 flex items-start justify-between gap-2">
                     <Brand />
@@ -159,7 +163,7 @@ export function AdminShell({
                       <Button
                         variant="ghost"
                         className="px-2"
-                        aria-label="Close navigation"
+                        aria-label={t("Close navigation")}
                       >
                         <X size={21} />
                       </Button>
@@ -171,14 +175,16 @@ export function AdminShell({
             </Dialog.Root>
             <div className="flex items-center gap-2 text-sm">
               <span className="hidden text-muted-foreground sm:inline">
-                Workspace
+                {t("Workspace")}
               </span>
               <ChevronRight
                 size={14}
                 className="hidden text-muted-foreground sm:block"
                 aria-hidden="true"
               />
-              <span className="font-medium">{current?.label ?? "Admin"}</span>
+              <span className="font-medium">
+                {t(current?.label ?? "Admin")}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -196,8 +202,13 @@ export function AdminShell({
           {children}
         </main>
         <footer className="mx-5 flex flex-wrap justify-between gap-2 border-t border-border py-5 text-xs text-muted-foreground sm:mx-9">
-          <span>{publicConfig.schoolName} administration</span>
-          <span>School timezone · {publicConfig.schoolTimezone}</span>
+          <span>
+            {publicConfig.schoolName} {t(" administration")}
+          </span>
+          <span>
+            {t("School timezone · ")}
+            {publicConfig.schoolTimezone}
+          </span>
         </footer>
       </div>
     </div>

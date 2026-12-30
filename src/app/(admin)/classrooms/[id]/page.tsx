@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthError } from "@/lib/auth-contract";
@@ -12,6 +13,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   let room;
   try {
@@ -23,9 +25,9 @@ export default async function Page({
   return (
     <>
       <PageHeading
-        eyebrow="Teaching spaces"
+        eyebrow={t("Teaching spaces")}
         title={room.code}
-        description={room.name ?? "Classroom registry record"}
+        description={room.name ?? t("Classroom registry record")}
         action={
           <Button asChild variant="outline">
             <Link href="/classrooms">Back to classrooms</Link>

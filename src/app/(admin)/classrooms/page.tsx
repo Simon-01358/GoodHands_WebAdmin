@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/goodhands-client";
 import { readClassrooms } from "@/lib/server/classrooms";
@@ -17,6 +18,7 @@ export default async function Classrooms({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   const params = searchParameters(await searchParams);
   let query: ReturnType<typeof classroomQuery>;
@@ -26,7 +28,7 @@ export default async function Classrooms({
     if (!(e instanceof AuthError)) throw e;
     return (
       <InvalidFilters
-        title="Classrooms"
+        title={t("Classrooms")}
         message={e.message}
         path="/admin/classrooms"
       />
@@ -38,9 +40,11 @@ export default async function Classrooms({
   return (
     <>
       <PageHeading
-        eyebrow="Teaching spaces"
-        title="Classrooms"
-        description="Manage physical teaching rooms. Retire rooms with class history by deactivating them."
+        eyebrow={t("Teaching spaces")}
+        title={t("Classrooms")}
+        description={t(
+          "Manage physical teaching rooms. Retire rooms with class history by deactivating them.",
+        )}
         action={
           <Button asChild>
             <Link href="/classrooms/new">Create classroom</Link>
@@ -50,19 +54,19 @@ export default async function Classrooms({
       <Card>
         <form method="get" className="mb-6 flex flex-wrap items-end gap-3">
           <label className="grid gap-2 text-sm">
-            Classroom activity
+            {t("Classroom activity")}
             <select
               name="active"
               defaultValue={query.active}
               className="min-h-11 rounded-lg border border-border bg-card px-3"
             >
-              <option value="all">All classrooms</option>
-              <option value="true">Active classrooms</option>
-              <option value="false">Inactive classrooms</option>
+              <option value="all">{t("All classrooms")}</option>
+              <option value="true">{t("Active classrooms")}</option>
+              <option value="false">{t("Inactive classrooms")}</option>
             </select>
           </label>
           <label className="grid gap-2 text-sm">
-            Rows per page
+            {t("Rows per page")}
             <select
               name="limit"
               defaultValue={query.limit}
@@ -78,7 +82,7 @@ export default async function Classrooms({
             </select>
           </label>
           <Button variant="outline" type="submit">
-            Apply filters
+            {t("Apply filters")}
           </Button>
         </form>
         {rooms.length ? (
@@ -89,18 +93,18 @@ export default async function Classrooms({
                   <h2 className="text-xl font-semibold break-all">
                     {room.code}
                   </h2>
-                  <Badge>{room.active ? "Active" : "Inactive"}</Badge>
+                  <Badge>{room.active ? t("Active") : t("Inactive")}</Badge>
                 </div>
                 <p className="mt-3 min-h-6 text-sm text-muted-foreground break-words">
-                  {room.name ?? "No room name"}
+                  {room.name ?? t("No room name")}
                 </p>
                 <Link
                   href={`/classrooms/${room.id}`}
                   prefetch={false}
                   className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary"
-                  aria-label={`View classroom ${room.code}`}
+                  aria-label={t("View classroom {0}", { "0": room.code })}
                 >
-                  View classroom
+                  {t("View classroom")}
                 </Link>
               </li>
             ))}
@@ -108,39 +112,42 @@ export default async function Classrooms({
         ) : (
           <div className="py-10 text-center">
             <h2 className="text-lg font-semibold">
-              No classrooms on this page
+              {t("No classrooms on this page")}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Change filters, go back a page or create a classroom.
+              {t("Change filters, go back a page or create a classroom.")}
             </p>
           </div>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
           <p className="text-xs text-muted-foreground">
             {rooms.length
-              ? `Rows ${query.offset + 1}–${query.offset + rooms.length}`
-              : "No rows"}
-            . Use Next to check for more classrooms.
+              ? t("Rows {0}–{1}", {
+                  "0": query.offset + 1,
+                  "1": query.offset + rooms.length,
+                })
+              : t("No rows")}
+            {t(". Use Next to check for more classrooms.")}
           </p>
-          <nav aria-label="Classroom pagination" className="flex gap-2">
+          <nav aria-label={t("Classroom pagination")} className="flex gap-2">
             {query.offset > 0 ? (
               <Button asChild variant="outline">
                 <Link href={page(Math.max(0, query.offset - query.limit))}>
-                  Previous
+                  {t("Previous")}
                 </Link>
               </Button>
             ) : (
               <Button variant="outline" disabled>
-                Previous
+                {t("Previous")}
               </Button>
             )}
             {rooms.length === query.limit ? (
               <Button asChild variant="outline">
-                <Link href={page(query.offset + query.limit)}>Next</Link>
+                <Link href={page(query.offset + query.limit)}>{t("Next")}</Link>
               </Button>
             ) : (
               <Button variant="outline" disabled>
-                Next
+                {t("Next")}
               </Button>
             )}
           </nav>

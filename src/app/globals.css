@@ -88,3 +88,33 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Language preference is shared by the two portals on the same host. */
+html[lang="lo"] body,
+html[lang="lo"] input,
+html[lang="lo"] select,
+html[lang="lo"] textarea,
+html[lang="lo"] button {
+  font-family: "Noto Sans Lao", "Phetsarath OT", "Lao UI", sans-serif;
+  letter-spacing: normal;
+  line-height: 1.75;
+}
+.language-switcher {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .5rem 1rem;
+  font-size: .875rem;
+}
+.language-switcher select {
+  width: auto;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .3rem .65rem;
+  border: 1px solid #8a9db4;
+  border-radius: .4rem;
+  background: white;
+  color: #183652;
+}

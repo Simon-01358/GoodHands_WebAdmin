@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { readTeachers } from "@/lib/server/teachers";
 import { teacherQuery, type Teacher } from "@/features/teachers/contract";
@@ -13,6 +14,7 @@ export default async function TeachersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { t } = await getI18n();
   await requireAdmin();
   const raw = await searchParams;
   const params = new URLSearchParams();
@@ -29,14 +31,14 @@ export default async function TeachersPage({
     return (
       <>
         <PageHeading
-          eyebrow="Teacher registry"
-          title="Teachers"
-          description="Manage teacher profiles and their access."
+          eyebrow={t("Teacher registry")}
+          title={t("Teachers")}
+          description={t("Manage teacher profiles and their access.")}
         />
         <Card>
-          <p role="alert">{error.message}</p>
+          <p role="alert">{t(error.message)}</p>
           <Button asChild className="mt-4">
-            <Link href="/teachers">Reset filters</Link>
+            <Link href="/teachers">{t("Reset filters")}</Link>
           </Button>
         </Card>
       </>
@@ -48,9 +50,11 @@ export default async function TeachersPage({
   return (
     <>
       <PageHeading
-        eyebrow="Teacher registry"
-        title="Teachers"
-        description="Register teachers, review their profiles and manage login access."
+        eyebrow={t("Teacher registry")}
+        title={t("Teachers")}
+        description={t(
+          "Register teachers, review their profiles and manage login access.",
+        )}
         action={
           <Button asChild>
             <Link href="/teachers/new">Register teacher</Link>
@@ -60,18 +64,18 @@ export default async function TeachersPage({
       <Card>
         <form method="get" className="mb-6 flex flex-wrap items-end gap-4">
           <label className="grid gap-2 text-sm">
-            Teacher activity
+            {t("Teacher activity")}
             <select
               name="active"
               defaultValue={query.active}
               className="min-h-11 rounded-lg border border-border bg-card px-3"
             >
-              <option value="all">All teachers</option>
-              <option value="true">Active teachers</option>
+              <option value="all">{t("All teachers")}</option>
+              <option value="true">{t("Active teachers")}</option>
             </select>
           </label>
           <label className="grid gap-2 text-sm">
-            Rows per page
+            {t("Rows per page")}
             <select
               name="limit"
               defaultValue={query.limit}
@@ -87,14 +91,14 @@ export default async function TeachersPage({
             </select>
           </label>
           <Button type="submit" variant="outline">
-            Apply filters
+            {t("Apply filters")}
           </Button>
         </form>
         {teachers.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
-                Teacher profiles, ordered by employee code
+                {t("Teacher profiles, ordered by employee code")}
               </caption>
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
@@ -120,16 +124,20 @@ export default async function TeachersPage({
                     <td className="px-3 py-4">{teacher.full_name}</td>
                     <td className="px-3 py-4">{teacher.email ?? "—"}</td>
                     <td className="px-3 py-4">
-                      <Badge>{teacher.active ? "Active" : "Inactive"}</Badge>
+                      <Badge>
+                        {teacher.active ? t("Active") : t("Inactive")}
+                      </Badge>
                     </td>
                     <td className="px-3 py-4">
                       <Link
                         prefetch={false}
                         href={`/teachers/${teacher.id}`}
                         className="inline-flex min-h-11 items-center font-semibold text-primary"
-                        aria-label={`View profile for ${teacher.full_name}`}
+                        aria-label={t("View profile for {0}", {
+                          "0": teacher.full_name,
+                        })}
                       >
-                        View profile
+                        {t("View profile")}
                       </Link>
                     </td>
                   </tr>
@@ -141,42 +149,47 @@ export default async function TeachersPage({
           <div className="py-12 text-center">
             <h2 className="text-lg font-semibold">
               {query.offset
-                ? "No teachers on this page"
-                : "No teachers to show"}
+                ? t("No teachers on this page")
+                : t("No teachers to show")}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {query.offset
-                ? "Go back to the previous page or reset the filters."
-                : "Register a teacher to start building the registry."}
+                ? t("Go back to the previous page or reset the filters.")
+                : t("Register a teacher to start building the registry.")}
             </p>
           </div>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
           <p className="text-xs text-muted-foreground">
             {teachers.length
-              ? `Rows ${query.offset + 1}–${query.offset + teachers.length}`
-              : "No rows on this page"}
-            . Use Next to check for more teachers.
+              ? t("Rows {0}–{1}", {
+                  "0": query.offset + 1,
+                  "1": query.offset + teachers.length,
+                })
+              : t("No rows on this page")}
+            {t(". Use Next to check for more teachers.")}
           </p>
-          <nav aria-label="Teacher pagination" className="flex gap-2">
+          <nav aria-label={t("Teacher pagination")} className="flex gap-2">
             {query.offset > 0 ? (
               <Button asChild variant="outline">
                 <Link href={pageUrl(Math.max(0, query.offset - query.limit))}>
-                  Previous
+                  {t("Previous")}
                 </Link>
               </Button>
             ) : (
               <Button variant="outline" disabled>
-                Previous
+                {t("Previous")}
               </Button>
             )}
             {teachers.length === query.limit ? (
               <Button asChild variant="outline">
-                <Link href={pageUrl(query.offset + query.limit)}>Next</Link>
+                <Link href={pageUrl(query.offset + query.limit)}>
+                  {t("Next")}
+                </Link>
               </Button>
             ) : (
               <Button variant="outline" disabled>
-                Next
+                {t("Next")}
               </Button>
             )}
           </nav>

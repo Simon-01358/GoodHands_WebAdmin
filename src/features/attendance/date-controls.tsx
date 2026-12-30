@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,16 +14,17 @@ export function DateControls({
   status?: ArrivalStatus;
   path: string;
 }) {
+  const { t } = useI18n();
   const routePath = path.replace(/^\/admin(?=\/|$)/, "") || "/";
   return (
     <form method="get" action={path} className="flex flex-wrap items-end gap-3">
       <label className="grid gap-2 text-sm">
-        School date
+        {t("School date")}
         <Input type="date" name="date" defaultValue={date} required />
       </label>
       {status && (
         <label className="grid gap-2 text-sm">
-          Arrival status
+          {t("Arrival status")}
           <select
             name="status"
             defaultValue={status}
@@ -29,18 +32,18 @@ export function DateControls({
           >
             {arrivalStatuses.map((s) => (
               <option key={s} value={s}>
-                {s[0].toUpperCase() + s.slice(1)}
+                {t(s[0].toUpperCase() + s.slice(1))}
               </option>
             ))}
           </select>
         </label>
       )}
       <Button type="submit" variant="outline">
-        Apply filters
+        {t("Apply filters")}
       </Button>
       <Button asChild variant="ghost">
         <Link href={routePath + (status ? `?status=${status}` : "")}>
-          Today
+          {t("Today")}
         </Link>
       </Button>
       <p className="pb-3 text-xs text-muted-foreground">
